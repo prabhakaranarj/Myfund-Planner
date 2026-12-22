@@ -49,49 +49,58 @@
     <section class="bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 rounded-2xl p-5 text-white shadow-md">
       <div class="flex items-center justify-between mb-1">
         <span class="text-xs font-medium uppercase tracking-wider text-teal-200">Remaining Balance</span>
-        <span id="summaryFreeBadge" class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">86.1%</span>
+        <span id="summaryFreeBadge" class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">0%</span>
       </div>
-      <div id="summaryRemaining" class="text-3xl font-bold tracking-tight mb-4">₹12,92,000</div>
+      <div id="summaryRemaining" class="text-3xl font-bold tracking-tight mb-4">₹0</div>
 
       <div class="w-full bg-white/15 rounded-full h-1.5 mb-4 overflow-hidden flex">
         <div id="barPaid" class="bg-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
-        <div id="barPending" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 13.9%"></div>
+        <div id="barPending" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
       </div>
 
       <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15">
         <div>
-          <p class="text-[11px] text-teal-200">Total Investments</p>
-          <p id="summaryInvestments" class="text-base font-bold mt-0.5">₹15,00,000</p>
+          <p class="text-[11px] text-teal-200">Total Assets</p>
+          <p id="summaryAssets" class="text-base font-bold mt-0.5">₹0</p>
         </div>
         <div class="text-right">
           <p class="text-[11px] text-amber-200">Total Planned Expenses</p>
-          <p id="summaryExpenses" class="text-base font-bold text-amber-300 mt-0.5">₹2,08,000</p>
+          <p id="summaryExpenses" class="text-base font-bold text-amber-300 mt-0.5">₹0</p>
         </div>
       </div>
     </section>
 
+    <!-- Source Bucket Summary Breakdown (Tap to filter) -->
+    <section id="bucketSummarySection" class="space-y-1.5">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Source Bucket Summary</h2>
+        <button id="clearBucketFilterBtn" onclick="setBucketFilter('all')" class="hidden text-[11px] font-semibold text-teal-700 hover:underline">Clear Filter</button>
+      </div>
+      <div id="bucketSummaryList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
     <!-- Prominent Segmented Tab Switcher -->
     <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1 sticky top-[62px] z-20 backdrop-blur-sm">
-      <button id="tabInvestments" onclick="switchTab('investments')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm">
-        <span>Investments</span>
-        <span id="countInvestments" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800">4</span>
+      <button id="tabAssets" onclick="switchTab('assets')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm">
+        <span>Assets</span>
+        <span id="countAssets" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800">0</span>
       </button>
       <button id="tabExpenses" onclick="switchTab('expenses')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600">
         <span>Planned Expenses</span>
-        <span id="countExpenses" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700">10</span>
+        <span id="countExpenses" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700">0</span>
       </button>
     </div>
 
-    <!-- TAB 1: INVESTMENTS VIEW -->
-    <section id="viewInvestments" class="space-y-3">
+    <!-- TAB 1: ASSETS VIEW -->
+    <section id="viewAssets" class="space-y-3">
       <div class="flex items-center justify-between px-0.5">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Portfolio & Maturity Dates</h2>
-        <select id="sortInvestments" onchange="renderInvestments()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600 focus:outline-none">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Assets & Maturity Dates</h2>
+        <select id="sortAssets" onchange="renderAssets()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600 focus:outline-none">
           <option value="date">Sort by Due Date</option>
           <option value="amount">Sort by Amount</option>
         </select>
       </div>
-      <div id="investmentsList" class="space-y-2.5"></div>
+      <div id="assetsList" class="space-y-2.5"></div>
     </section>
 
     <!-- TAB 2: PLANNED EXPENSES VIEW -->
@@ -107,64 +116,108 @@
           <option value="amount">Sort by Amount</option>
         </select>
       </div>
+      <!-- Category Filter Dropdown -->
+      <div class="flex items-center gap-2">
+        <select id="filterExpenseCategory" onchange="setCategoryFilter(this.value)" class="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <option value="all">All Categories</option>
+          <option value="House Construction">House Construction</option>
+          <option value="Appliances">Appliances</option>
+          <option value="Home Decor">Home Decor</option>
+          <option value="Education">Education</option>
+          <option value="Insurance">Insurance</option>
+          <option value="Vehicles">Vehicles</option>
+          <option value="Maintenance & Service">Maintenance & Service</option>
+          <option value="Utilities & Internet">Utilities & Internet</option>
+          <option value="Medical & Health">Medical & Health</option>
+          <option value="Travel">Travel</option>
+          <option value="Gifts & Festivals">Gifts & Festivals</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
       <div id="expensesList" class="space-y-2.5"></div>
     </section>
 
   </main>
 
   <!-- Floating Action Button (+) -->
-  <button onclick="handleFabClick()" aria-label="Add item" class="fixed bottom-5 right-5 z-20 w-14 h-14 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white rounded-2xl shadow-lg shadow-teal-900/30 flex items-center justify-center transition">
+  <button onclick="handleFabClick()" aria-label="Add item" class="fixed bottom-20 right-5 z-20 w-14 h-14 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white rounded-2xl shadow-lg shadow-teal-900/30 flex items-center justify-center transition">
     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
     </svg>
   </button>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <!-- Bottom Tab Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+    <div class="max-w-lg mx-auto grid grid-cols-2">
+      <button id="bottomTabAssets" onclick="switchTab('assets')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-teal-700 font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        </svg>
+        <span class="text-[11px]">Assets</span>
+      </button>
+      <button id="bottomTabExpenses" onclick="switchTab('expenses')" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span class="text-[11px]">Planned Expenses</span>
+      </button>
+    </div>
+  </nav>
 
-  <!-- MODAL: Add / Edit Investment -->
-  <div id="investmentModal" class="fixed inset-0 z-40 hidden">
-    <div class="fixed inset-0 bg-slate-900/50" onclick="closeInvestmentModal()"></div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-36 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- MODAL: Add / Edit Asset -->
+  <div id="assetModal" class="fixed inset-0 z-40 hidden">
+    <div class="fixed inset-0 bg-slate-900/50" onclick="closeAssetModal()"></div>
     <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="invModalTitle" class="text-base font-bold text-slate-800">Add Investment</h3>
-        <button onclick="closeInvestmentModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+        <h3 id="assetModalTitle" class="text-base font-bold text-slate-800">Add Asset</h3>
+        <button onclick="closeAssetModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form onsubmit="saveInvestment(event)" class="space-y-3.5">
-        <input type="hidden" id="invId" />
+      <form onsubmit="saveAsset(event)" class="space-y-3.5">
+        <input type="hidden" id="assetId" />
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Name</label>
-          <input type="text" id="invName" required placeholder="e.g., Fixed Deposit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Name / Title</label>
+          <input type="text" id="assetName" required placeholder="e.g., Fixed Deposit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Type / Bucket</label>
-            <select id="invType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <option value="FD">FD</option>
-              <option value="RD">RD</option>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Source Bucket</label>
+            <select id="assetType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="FD">Fixed Deposit (FD)</option>
+              <option value="RD">Recurring Deposit (RD)</option>
+              <option value="MF">Mutual Fund (MF)</option>
               <option value="Cash">Cash</option>
-              <option value="MF">MF</option>
+              <option value="Savings Bank">Savings Bank</option>
+              <option value="Gold/SGB">Gold/SGB</option>
+              <option value="PPF/EPF">PPF/EPF</option>
               <option value="Other">Other</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
-            <input type="number" id="invAmount" required min="0" step="1" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <input type="number" id="assetAmount" required min="0" step="1" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Due / Maturity Date</label>
-          <input type="date" id="invDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Maturity / Due Date</label>
+          <input type="date" id="assetDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+          <input type="text" id="assetNotes" placeholder="Optional note..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
 
         <div class="flex items-center gap-2.5 pt-2">
-          <button type="button" id="deleteInvBtn" onclick="deleteInvestment()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-semibold transition">Delete</button>
+          <button type="button" id="deleteAssetBtn" onclick="deleteAsset()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-semibold transition">Delete</button>
           <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save</button>
         </div>
       </form>
@@ -174,7 +227,7 @@
   <!-- MODAL: Add / Edit Planned Expense -->
   <div id="expenseModal" class="fixed inset-0 z-40 hidden">
     <div class="fixed inset-0 bg-slate-900/50" onclick="closeExpenseModal()"></div>
-    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50">
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="expModalTitle" class="text-base font-bold text-slate-800">Add Planned Expense</h3>
         <button onclick="closeExpenseModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
@@ -186,7 +239,7 @@
         <input type="hidden" id="expId" />
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Name / Title</label>
           <input type="text" id="expName" required placeholder="e.g., School Fee (Next Year)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
 
@@ -194,22 +247,47 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
             <select id="expCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <option value="Home & Appliances">Home & Appliances</option>
-              <option value="Education & Insurance">Education & Insurance</option>
+              <option value="House Construction">House Construction</option>
+              <option value="Appliances">Appliances</option>
+              <option value="Home Decor">Home Decor</option>
+              <option value="Education">Education</option>
+              <option value="Insurance">Insurance</option>
               <option value="Vehicles">Vehicles</option>
-              <option value="Utilities">Utilities</option>
+              <option value="Maintenance & Service">Maintenance & Service</option>
+              <option value="Utilities & Internet">Utilities & Internet</option>
+              <option value="Medical & Health">Medical & Health</option>
+              <option value="Travel">Travel</option>
+              <option value="Gifts & Festivals">Gifts & Festivals</option>
               <option value="Other">Other</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Planned Amount (₹)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Source Bucket</label>
+            <select id="expBucket" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="FD">FD</option>
+              <option value="RD">RD</option>
+              <option value="MF">Mutual Fund</option>
+              <option value="Cash">Cash</option>
+              <option value="Savings Bank">Savings Bank</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
             <input type="number" id="expAmount" required min="0" step="1" placeholder="40000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Due Date</label>
+            <input type="date" id="expDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Due Date</label>
-          <input type="date" id="expDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+          <input type="text" id="expNotes" placeholder="Optional note..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
 
         <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
@@ -217,7 +295,7 @@
           <label class="inline-flex items-center cursor-pointer">
             <input type="checkbox" id="expPaidToggle" onchange="updatePaidToggleLabel()" class="sr-only peer">
             <div class="relative w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-            <span id="expPaidLabel" class="ms-2 text-xs font-semibold text-slate-600">Pending</span>
+            <span id="expPaidLabel" class="ms-2 text-xs font-semibold text-slate-600">Planned</span>
           </label>
         </div>
 
@@ -258,16 +336,20 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'myfund_planner_v2_clean';
+    const STORAGE_KEY = 'myfund_planner_v4';
 
     const DEFAULT_STATE = {
-      investments: [],
+      assets: [],
       expenses: []
     };
 
+    const BUCKET_ORDER = ['FD', 'RD', 'MF', 'Cash', 'Savings Bank', 'Gold/SGB', 'PPF/EPF', 'Other'];
+
     let appState = loadState();
-    let activeTab = 'investments';
+    let activeTab = 'assets';
     let expenseFilter = 'all';
+    let categoryFilter = 'all';
+    let bucketFilter = 'all';
     let resetArmed = false;
 
     function loadState() {
@@ -275,7 +357,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.investments) && Array.isArray(parsed.expenses)) {
+          if (parsed && Array.isArray(parsed.assets) && Array.isArray(parsed.expenses)) {
             return parsed;
           }
         }
@@ -305,33 +387,39 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      const invBtn = document.getElementById('tabInvestments');
+      const assetBtn = document.getElementById('tabAssets');
       const expBtn = document.getElementById('tabExpenses');
-      const invCount = document.getElementById('countInvestments');
+      const assetCount = document.getElementById('countAssets');
       const expCount = document.getElementById('countExpenses');
-      const invView = document.getElementById('viewInvestments');
+      const assetView = document.getElementById('viewAssets');
       const expView = document.getElementById('viewExpenses');
+      const bAsset = document.getElementById('bottomTabAssets');
+      const bExp = document.getElementById('bottomTabExpenses');
 
-      if (tab === 'investments') {
-        invBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm';
-        invCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
+      if (tab === 'assets') {
+        assetBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm';
+        assetCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
         expBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600';
         expCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700';
-        invView.classList.remove('hidden');
+        assetView.classList.remove('hidden');
         expView.classList.add('hidden');
+        bAsset.className = 'py-2.5 flex flex-col items-center justify-center gap-0.5 text-teal-700 font-semibold transition';
+        bExp.className = 'py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition';
       } else {
         expBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm';
         expCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
-        invBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600';
-        invCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700';
+        assetBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600';
+        assetCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700';
         expView.classList.remove('hidden');
-        invView.classList.add('hidden');
+        assetView.classList.add('hidden');
+        bExp.className = 'py-2.5 flex flex-col items-center justify-center gap-0.5 text-teal-700 font-semibold transition';
+        bAsset.className = 'py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition';
       }
     }
 
     function handleFabClick() {
-      if (activeTab === 'investments') {
-        openInvestmentModal();
+      if (activeTab === 'assets') {
+        openAssetModal();
       } else {
         openExpenseModal();
       }
@@ -339,21 +427,80 @@
 
     function renderAll() {
       renderSummary();
-      renderInvestments();
+      renderBucketSummary();
+      renderAssets();
       renderExpenses();
-      document.getElementById('countInvestments').textContent = appState.investments.length;
+      document.getElementById('countAssets').textContent = appState.assets.length;
       document.getElementById('countExpenses').textContent = appState.expenses.length;
     }
 
+    function setBucketFilter(bucket) {
+      bucketFilter = (bucketFilter === bucket && bucket !== 'all') ? 'all' : bucket;
+      document.getElementById('clearBucketFilterBtn').classList.toggle('hidden', bucketFilter === 'all');
+      renderBucketSummary();
+      renderAssets();
+      renderExpenses();
+    }
+
+    function setCategoryFilter(cat) {
+      categoryFilter = cat;
+      renderExpenses();
+    }
+
+    function renderBucketSummary() {
+      const container = document.getElementById('bucketSummaryList');
+      const map = {};
+
+      appState.assets.forEach(i => {
+        const b = i.type || 'Other';
+        if (!map[b]) map[b] = { inv: 0, exp: 0 };
+        map[b].inv += Number(i.amount) || 0;
+      });
+
+      appState.expenses.forEach(e => {
+        const b = e.bucket || 'Other';
+        if (!map[b]) map[b] = { inv: 0, exp: 0 };
+        map[b].exp += Number(e.amount) || 0;
+      });
+
+      const activeBuckets = BUCKET_ORDER.filter(b => map[b] && (map[b].inv > 0 || map[b].exp > 0));
+      const summarySection = document.getElementById('bucketSummarySection');
+
+      if (activeBuckets.length === 0) {
+        summarySection.classList.add('hidden');
+        return;
+      }
+      summarySection.classList.remove('hidden');
+
+      container.innerHTML = activeBuckets.map(b => {
+        const data = map[b];
+        const isActive = bucketFilter === b;
+        return `
+          <button onclick="setBucketFilter('${escapeHTML(b)}')" class="shrink-0 text-left rounded-xl px-3 py-2 border transition min-w-[120px] ${isActive ? 'bg-teal-700 text-white border-teal-700 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:border-teal-300'}">
+            <div class="text-[11px] font-bold flex items-center justify-between gap-2">
+              <span>${escapeHTML(b)}</span>
+              ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>' : ''}
+            </div>
+            <div class="text-[11px] mt-1 ${isActive ? 'text-teal-100' : 'text-slate-500'}">
+              In: <span class="font-semibold ${isActive ? 'text-white' : 'text-slate-800'}">${formatINR(data.inv)}</span>
+            </div>
+            <div class="text-[11px] ${isActive ? 'text-amber-200' : 'text-amber-700'}">
+              Plan: <span class="font-semibold">${formatINR(data.exp)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
     function renderSummary() {
-      const totalInv = appState.investments.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const totalAssets = appState.assets.reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const totalExp = appState.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const paidExp = appState.expenses.filter(e => e.paid).reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const pendingExp = totalExp - paidExp;
-      const remaining = totalInv - totalExp;
-      const pct = totalInv > 0 ? Math.max(0, Math.round((remaining / totalInv) * 1000) / 10) : 0;
+      const remaining = totalAssets - totalExp;
+      const pct = totalAssets > 0 ? Math.max(0, Math.round((remaining / totalAssets) * 1000) / 10) : 0;
 
-      document.getElementById('summaryInvestments').textContent = formatINR(totalInv);
+      document.getElementById('summaryAssets').textContent = formatINR(totalAssets);
       document.getElementById('summaryExpenses').textContent = formatINR(totalExp);
       const remEl = document.getElementById('summaryRemaining');
       remEl.textContent = formatINR(remaining);
@@ -363,8 +510,8 @@
 
       document.getElementById('summaryFreeBadge').textContent = `${pct}%`;
 
-      const paidPct = totalInv > 0 ? Math.min(100, (paidExp / totalInv) * 100) : 0;
-      const pendPct = totalInv > 0 ? Math.min(100 - paidPct, (pendingExp / totalInv) * 100) : 0;
+      const paidPct = totalAssets > 0 ? Math.min(100, (paidExp / totalAssets) * 100) : 0;
+      const pendPct = totalAssets > 0 ? Math.min(100 - paidPct, (pendingExp / totalAssets) * 100) : 0;
       document.getElementById('barPaid').style.width = `${paidPct}%`;
       document.getElementById('barPending').style.width = `${pendPct}%`;
     }
@@ -375,6 +522,9 @@
         RD: 'bg-indigo-50 text-indigo-700 border-indigo-200',
         Cash: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         MF: 'bg-purple-50 text-purple-700 border-purple-200',
+        'Savings Bank': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Gold/SGB': 'bg-amber-50 text-amber-700 border-amber-200',
+        'PPF/EPF': 'bg-blue-50 text-blue-700 border-blue-200',
         Other: 'bg-slate-100 text-slate-700 border-slate-200'
       };
       return map[type] || map.Other;
@@ -382,51 +532,61 @@
 
     function getCategoryBadge(cat) {
       const map = {
-        'Home & Appliances': 'bg-blue-50 text-blue-700 border-blue-200',
-        'Education & Insurance': 'bg-purple-50 text-purple-700 border-purple-200',
+        'House Construction': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Appliances': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'Home Decor': 'bg-pink-50 text-pink-700 border-pink-200',
+        'Education': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Insurance': 'bg-rose-50 text-rose-700 border-rose-200',
         'Vehicles': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Utilities': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'Maintenance & Service': 'bg-orange-50 text-orange-700 border-orange-200',
+        'Utilities & Internet': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Medical & Health': 'bg-red-50 text-red-700 border-red-200',
+        'Travel': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Gifts & Festivals': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
         'Other': 'bg-slate-100 text-slate-700 border-slate-200'
       };
       return map[cat] || map.Other;
     }
 
-    function renderInvestments() {
-      const container = document.getElementById('investmentsList');
-      const sortBy = document.getElementById('sortInvestments').value;
+    function renderAssets() {
+      const container = document.getElementById('assetsList');
+      const sortBy = document.getElementById('sortAssets').value;
 
-      const list = [...appState.investments].sort((a, b) => {
-        if (sortBy === 'amount') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
-        if (!a.dueDate && !b.dueDate) return 0;
-        if (!a.dueDate) return 1;
-        if (!b.dueDate) return -1;
-        return a.dueDate.localeCompare(b.dueDate);
-      });
+      const list = appState.assets
+        .filter(item => bucketFilter === 'all' || (item.type || 'Other') === bucketFilter)
+        .sort((a, b) => {
+          if (sortBy === 'amount') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+          if (!a.dueDate && !b.dueDate) return 0;
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return a.dueDate.localeCompare(b.dueDate);
+        });
 
       if (list.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3">
-            <p class="text-sm font-medium text-slate-500">No investments yet</p>
-            <button onclick="openInvestmentModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">
+            <p class="text-sm font-medium text-slate-500">${bucketFilter === 'all' ? 'No assets yet' : `No assets in ${escapeHTML(bucketFilter)}`}</p>
+            <button onclick="openAssetModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">
               <span>+ Add</span>
             </button>
           </div>`;
         return;
       }
 
-      container.innerHTML = list.map(inv => `
-        <div onclick="openInvestmentModal('${inv.id}')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-teal-300 active:scale-[0.99] cursor-pointer transition">
+      container.innerHTML = list.map(asset => `
+        <div onclick="openAssetModal('${asset.id}')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-teal-300 active:scale-[0.99] cursor-pointer transition">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(inv.name)}</p>
-            <span class="text-sm font-bold text-slate-900 shrink-0">${formatINR(inv.amount)}</span>
+            <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(asset.name)}</p>
+            <span class="text-sm font-bold text-slate-900 shrink-0">${formatINR(asset.amount)}</span>
           </div>
+          ${asset.notes ? `<p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHTML(asset.notes)}</p>` : ''}
           <div class="flex items-center justify-between mt-2">
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getTypeBadge(inv.type)}">${escapeHTML(inv.type)}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getTypeBadge(asset.type)}">${escapeHTML(asset.type)}</span>
             <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
               <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              ${formatDate(inv.dueDate)}
+              ${formatDate(asset.dueDate)}
             </span>
           </div>
         </div>
@@ -450,8 +610,10 @@
 
       const list = appState.expenses
         .filter(e => {
-          if (expenseFilter === 'pending') return !e.paid;
-          if (expenseFilter === 'paid') return e.paid;
+          if (expenseFilter === 'pending' && e.paid) return false;
+          if (expenseFilter === 'paid' && !e.paid) return false;
+          if (categoryFilter !== 'all' && e.category !== categoryFilter) return false;
+          if (bucketFilter !== 'all' && (e.bucket || 'Other') !== bucketFilter) return false;
           return true;
         })
         .sort((a, b) => {
@@ -465,7 +627,7 @@
       if (list.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3">
-            <p class="text-sm font-medium text-slate-500">No planned expenses yet</p>
+            <p class="text-sm font-medium text-slate-500">No planned expenses found</p>
             <button onclick="openExpenseModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">
               <span>+ Add</span>
             </button>
@@ -474,8 +636,8 @@
       }
 
       container.innerHTML = list.map(exp => `
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border transition flex items-center gap-3 ${exp.paid ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'}">
-          <button onclick="toggleExpensePaid('${exp.id}')" aria-label="Toggle paid" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${exp.paid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-teal-600 text-transparent'}">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border transition flex items-start gap-3 ${exp.paid ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'}">
+          <button onclick="toggleExpensePaid('${exp.id}')" aria-label="Toggle paid" class="w-6 h-6 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${exp.paid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-teal-600 text-transparent'}">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
             </svg>
@@ -486,8 +648,12 @@
               <p class="text-sm font-semibold truncate ${exp.paid ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHTML(exp.name)}</p>
               <span class="text-sm font-bold shrink-0 ${exp.paid ? 'text-emerald-700' : 'text-slate-900'}">${formatINR(exp.amount)}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 mt-2">
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getCategoryBadge(exp.category)} truncate">${escapeHTML(exp.category)}</span>
+            ${exp.notes ? `<p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHTML(exp.notes)}</p>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mt-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getCategoryBadge(exp.category)} truncate max-w-[140px]">${escapeHTML(exp.category)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getTypeBadge(exp.bucket || 'Other')}">${escapeHTML(exp.bucket || 'Other')}</span>
+              </div>
               <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1 shrink-0">
                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -506,71 +672,74 @@
       exp.paid = !exp.paid;
       saveState();
       renderAll();
-      showToast(exp.paid ? 'Marked as Paid' : 'Marked as Pending');
+      showToast(exp.paid ? 'Marked as Paid' : 'Marked as Planned');
     }
 
-    // INVESTMENT MODAL
-    function openInvestmentModal(id = null) {
-      const delBtn = document.getElementById('deleteInvBtn');
+    // ASSET MODAL
+    function openAssetModal(id = null) {
+      const delBtn = document.getElementById('deleteAssetBtn');
       if (id) {
-        const inv = appState.investments.find(i => i.id === id);
-        if (!inv) return;
-        document.getElementById('invModalTitle').textContent = 'Edit Investment';
-        document.getElementById('invId').value = inv.id;
-        document.getElementById('invName').value = inv.name;
-        document.getElementById('invType').value = inv.type;
-        document.getElementById('invAmount').value = inv.amount;
-        document.getElementById('invDueDate').value = inv.dueDate || '';
+        const asset = appState.assets.find(i => i.id === id);
+        if (!asset) return;
+        document.getElementById('assetModalTitle').textContent = 'Edit Asset';
+        document.getElementById('assetId').value = asset.id;
+        document.getElementById('assetName').value = asset.name;
+        document.getElementById('assetType').value = asset.type || 'FD';
+        document.getElementById('assetAmount').value = asset.amount;
+        document.getElementById('assetDueDate').value = asset.dueDate || '';
+        document.getElementById('assetNotes').value = asset.notes || '';
         delBtn.classList.remove('hidden');
       } else {
-        document.getElementById('invModalTitle').textContent = 'Add Investment';
-        document.getElementById('invId').value = '';
-        document.getElementById('invName').value = '';
-        document.getElementById('invType').value = 'FD';
-        document.getElementById('invAmount').value = '';
-        document.getElementById('invDueDate').value = '';
+        document.getElementById('assetModalTitle').textContent = 'Add Asset';
+        document.getElementById('assetId').value = '';
+        document.getElementById('assetName').value = '';
+        document.getElementById('assetType').value = 'FD';
+        document.getElementById('assetAmount').value = '';
+        document.getElementById('assetDueDate').value = '';
+        document.getElementById('assetNotes').value = '';
         delBtn.classList.add('hidden');
       }
-      document.getElementById('investmentModal').classList.remove('hidden');
+      document.getElementById('assetModal').classList.remove('hidden');
     }
 
-    function closeInvestmentModal() {
-      document.getElementById('investmentModal').classList.add('hidden');
+    function closeAssetModal() {
+      document.getElementById('assetModal').classList.add('hidden');
     }
 
-    function saveInvestment(e) {
+    function saveAsset(e) {
       e.preventDefault();
-      const id = document.getElementById('invId').value;
+      const id = document.getElementById('assetId').value;
       const item = {
-        id: id || ('i_' + Date.now()),
-        name: document.getElementById('invName').value.trim(),
-        type: document.getElementById('invType').value,
-        amount: Number(document.getElementById('invAmount').value) || 0,
-        dueDate: document.getElementById('invDueDate').value
+        id: id || ('a_' + Date.now()),
+        name: document.getElementById('assetName').value.trim(),
+        type: document.getElementById('assetType').value,
+        amount: Number(document.getElementById('assetAmount').value) || 0,
+        dueDate: document.getElementById('assetDueDate').value,
+        notes: document.getElementById('assetNotes').value.trim()
       };
       if (!item.name) return;
 
       if (id) {
-        const idx = appState.investments.findIndex(i => i.id === id);
-        if (idx !== -1) appState.investments[idx] = item;
-        showToast('Investment updated');
+        const idx = appState.assets.findIndex(i => i.id === id);
+        if (idx !== -1) appState.assets[idx] = item;
+        showToast('Asset updated');
       } else {
-        appState.investments.push(item);
-        showToast('Investment added');
+        appState.assets.push(item);
+        showToast('Asset added');
       }
       saveState();
       renderAll();
-      closeInvestmentModal();
+      closeAssetModal();
     }
 
-    function deleteInvestment() {
-      const id = document.getElementById('invId').value;
+    function deleteAsset() {
+      const id = document.getElementById('assetId').value;
       if (!id) return;
-      appState.investments = appState.investments.filter(i => i.id !== id);
+      appState.assets = appState.assets.filter(i => i.id !== id);
       saveState();
       renderAll();
-      closeInvestmentModal();
-      showToast('Investment deleted');
+      closeAssetModal();
+      showToast('Asset deleted');
     }
 
     // EXPENSE MODAL
@@ -582,18 +751,22 @@
         document.getElementById('expModalTitle').textContent = 'Edit Planned Expense';
         document.getElementById('expId').value = exp.id;
         document.getElementById('expName').value = exp.name;
-        document.getElementById('expCategory').value = exp.category;
+        document.getElementById('expCategory').value = exp.category || 'Other';
+        document.getElementById('expBucket').value = exp.bucket || 'Cash';
         document.getElementById('expAmount').value = exp.amount;
         document.getElementById('expDueDate').value = exp.dueDate || '';
+        document.getElementById('expNotes').value = exp.notes || '';
         document.getElementById('expPaidToggle').checked = !!exp.paid;
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('expModalTitle').textContent = 'Add Planned Expense';
         document.getElementById('expId').value = '';
         document.getElementById('expName').value = '';
-        document.getElementById('expCategory').value = 'Home & Appliances';
+        document.getElementById('expCategory').value = 'House Construction';
+        document.getElementById('expBucket').value = 'Cash';
         document.getElementById('expAmount').value = '';
         document.getElementById('expDueDate').value = '';
+        document.getElementById('expNotes').value = '';
         document.getElementById('expPaidToggle').checked = false;
         delBtn.classList.add('hidden');
       }
@@ -608,7 +781,7 @@
     function updatePaidToggleLabel() {
       const checked = document.getElementById('expPaidToggle').checked;
       const lbl = document.getElementById('expPaidLabel');
-      lbl.textContent = checked ? 'Paid' : 'Pending';
+      lbl.textContent = checked ? 'Paid' : 'Planned';
       lbl.className = checked ? 'ms-2 text-xs font-bold text-emerald-700' : 'ms-2 text-xs font-semibold text-slate-600';
     }
 
@@ -619,8 +792,10 @@
         id: id || ('e_' + Date.now()),
         name: document.getElementById('expName').value.trim(),
         category: document.getElementById('expCategory').value,
+        bucket: document.getElementById('expBucket').value,
         amount: Number(document.getElementById('expAmount').value) || 0,
         dueDate: document.getElementById('expDueDate').value,
+        notes: document.getElementById('expNotes').value.trim(),
         paid: document.getElementById('expPaidToggle').checked
       };
       if (!item.name) return;
@@ -681,7 +856,7 @@
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.investments) && Array.isArray(parsed.expenses)) {
+          if (parsed && Array.isArray(parsed.assets) && Array.isArray(parsed.expenses)) {
             appState = parsed;
             saveState();
             renderAll();
