@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a73e8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MyFund%20Planner%22%2C%22short_name%22%3A%22MyFund%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%231a73e8%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520100%2520100%27%253E%253Crect%2520width%3D%27100%27%2520height%3D%27100%27%2520rx%3D%2724%27%2520fill%3D%27%25231a73e8%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2755%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27sans-serif%27%2520font-size%3D%2752%27%2520font-weight%3D%27bold%27%2520fill%3D%27white%27%253E%E2%82%B9%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <title>MyFund Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f8;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- Clean Minimal Header -->
+  <header class="bg-teal-700 text-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h1 class="text-base font-bold tracking-tight">MyFund Tracker</h1>
+      </div>
+
+      <button onclick="openSettingsModal()" aria-label="Backup and Settings" class="p-2 rounded-full hover:bg-white/15 active:bg-white/25 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Top Summary Card -->
+    <section class="bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 rounded-2xl p-5 text-white shadow-md">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium uppercase tracking-wider text-teal-200">Remaining Balance</span>
+        <span id="summaryFreeBadge" class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">86.1%</span>
+      </div>
+      <div id="summaryRemaining" class="text-3xl font-bold tracking-tight mb-4">₹12,92,000</div>
+
+      <div class="w-full bg-white/15 rounded-full h-1.5 mb-4 overflow-hidden flex">
+        <div id="barPaid" class="bg-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        <div id="barPending" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 13.9%"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15">
+        <div>
+          <p class="text-[11px] text-teal-200">Total Investments</p>
+          <p id="summaryInvestments" class="text-base font-bold mt-0.5">₹15,00,000</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-amber-200">Total Planned Expenses</p>
+          <p id="summaryExpenses" class="text-base font-bold text-amber-300 mt-0.5">₹2,08,000</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prominent Segmented Tab Switcher -->
+    <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1 sticky top-[62px] z-20 backdrop-blur-sm">
+      <button id="tabInvestments" onclick="switchTab('investments')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm">
+        <span>Investments</span>
+        <span id="countInvestments" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800">4</span>
+      </button>
+      <button id="tabExpenses" onclick="switchTab('expenses')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600">
+        <span>Planned Expenses</span>
+        <span id="countExpenses" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700">10</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: INVESTMENTS VIEW -->
+    <section id="viewInvestments" class="space-y-3">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Portfolio & Maturity Dates</h2>
+        <select id="sortInvestments" onchange="renderInvestments()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600 focus:outline-none">
+          <option value="date">Sort by Due Date</option>
+          <option value="amount">Sort by Amount</option>
+        </select>
+      </div>
+      <div id="investmentsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 2: PLANNED EXPENSES VIEW -->
+    <section id="viewExpenses" class="space-y-3 hidden">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex bg-slate-200/70 p-0.5 rounded-xl text-xs font-medium">
+          <button onclick="setExpenseFilter('all')" id="filter-all" class="px-3 py-1 rounded-lg bg-white text-slate-800 shadow-sm transition">All</button>
+          <button onclick="setExpenseFilter('pending')" id="filter-pending" class="px-3 py-1 rounded-lg text-slate-600 transition">Pending</button>
+          <button onclick="setExpenseFilter('paid')" id="filter-paid" class="px-3 py-1 rounded-lg text-slate-600 transition">Paid</button>
+        </div>
+        <select id="sortExpenses" onchange="renderExpenses()" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600 focus:outline-none">
+          <option value="date">Sort by Due Date</option>
+          <option value="amount">Sort by Amount</option>
+        </select>
+      </div>
+      <div id="expensesList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Action Button (+) -->
+  <button onclick="handleFabClick()" aria-label="Add item" class="fixed bottom-5 right-5 z-20 w-14 h-14 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white rounded-2xl shadow-lg shadow-teal-900/30 flex items-center justify-center transition">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+    </svg>
+  </button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- MODAL: Add / Edit Investment -->
+  <div id="investmentModal" class="fixed inset-0 z-40 hidden">
+    <div class="fixed inset-0 bg-slate-900/50" onclick="closeInvestmentModal()"></div>
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="invModalTitle" class="text-base font-bold text-slate-800">Add Investment</h3>
+        <button onclick="closeInvestmentModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveInvestment(event)" class="space-y-3.5">
+        <input type="hidden" id="invId" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Name</label>
+          <input type="text" id="invName" required placeholder="e.g., Fixed Deposit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Type / Bucket</label>
+            <select id="invType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="FD">FD</option>
+              <option value="RD">RD</option>
+              <option value="Cash">Cash</option>
+              <option value="MF">MF</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
+            <input type="number" id="invAmount" required min="0" step="1" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Due / Maturity Date</label>
+          <input type="date" id="invDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button type="button" id="deleteInvBtn" onclick="deleteInvestment()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-semibold transition">Delete</button>
+          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Planned Expense -->
+  <div id="expenseModal" class="fixed inset-0 z-40 hidden">
+    <div class="fixed inset-0 bg-slate-900/50" onclick="closeExpenseModal()"></div>
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="expModalTitle" class="text-base font-bold text-slate-800">Add Planned Expense</h3>
+        <button onclick="closeExpenseModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveExpense(event)" class="space-y-3.5">
+        <input type="hidden" id="expId" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name</label>
+          <input type="text" id="expName" required placeholder="e.g., School Fee (Next Year)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+            <select id="expCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Home & Appliances">Home & Appliances</option>
+              <option value="Education & Insurance">Education & Insurance</option>
+              <option value="Vehicles">Vehicles</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Planned Amount (₹)</label>
+            <input type="number" id="expAmount" required min="0" step="1" placeholder="40000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Due Date</label>
+          <input type="date" id="expDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <span class="text-xs font-semibold text-slate-700">Status</span>
+          <label class="inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="expPaidToggle" onchange="updatePaidToggleLabel()" class="sr-only peer">
+            <div class="relative w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+            <span id="expPaidLabel" class="ms-2 text-xs font-semibold text-slate-600">Pending</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button type="button" id="deleteExpBtn" onclick="deleteExpense()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-semibold transition">Delete</button>
+          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings / Export / Import / Reset -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden">
+    <div class="fixed inset-0 bg-slate-900/50" onclick="closeSettingsModal()"></div>
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50 space-y-3">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-base font-bold text-slate-800">Backup & Data</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold py-3 rounded-xl transition">
+        Export JSON Backup
+      </button>
+
+      <label class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold py-3 rounded-xl cursor-pointer transition">
+        Import JSON Backup
+        <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+      </label>
+
+      <div class="pt-2 border-t border-slate-200">
+        <button id="resetBtn" onclick="handleResetClick()" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+          Reset All to Zero
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'myfund_planner_v2_clean';
+
+    const DEFAULT_STATE = {
+      investments: [],
+      expenses: []
+    };
+
+    let appState = loadState();
+    let activeTab = 'investments';
+    let expenseFilter = 'all';
+    let resetArmed = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.investments) && Array.isArray(parsed.expenses)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Storage error');
+      }
+    }
+
+    function formatINR(num) {
+      return '₹' + (Number(num) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return 'No date';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const invBtn = document.getElementById('tabInvestments');
+      const expBtn = document.getElementById('tabExpenses');
+      const invCount = document.getElementById('countInvestments');
+      const expCount = document.getElementById('countExpenses');
+      const invView = document.getElementById('viewInvestments');
+      const expView = document.getElementById('viewExpenses');
+
+      if (tab === 'investments') {
+        invBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm';
+        invCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
+        expBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600';
+        expCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700';
+        invView.classList.remove('hidden');
+        expView.classList.add('hidden');
+      } else {
+        expBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm';
+        expCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
+        invBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600';
+        invCount.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700';
+        expView.classList.remove('hidden');
+        invView.classList.add('hidden');
+      }
+    }
+
+    function handleFabClick() {
+      if (activeTab === 'investments') {
+        openInvestmentModal();
+      } else {
+        openExpenseModal();
+      }
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderInvestments();
+      renderExpenses();
+      document.getElementById('countInvestments').textContent = appState.investments.length;
+      document.getElementById('countExpenses').textContent = appState.expenses.length;
+    }
+
+    function renderSummary() {
+      const totalInv = appState.investments.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const totalExp = appState.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const paidExp = appState.expenses.filter(e => e.paid).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const pendingExp = totalExp - paidExp;
+      const remaining = totalInv - totalExp;
+      const pct = totalInv > 0 ? Math.max(0, Math.round((remaining / totalInv) * 1000) / 10) : 0;
+
+      document.getElementById('summaryInvestments').textContent = formatINR(totalInv);
+      document.getElementById('summaryExpenses').textContent = formatINR(totalExp);
+      const remEl = document.getElementById('summaryRemaining');
+      remEl.textContent = formatINR(remaining);
+      remEl.className = remaining < 0
+        ? 'text-3xl font-bold tracking-tight mb-4 text-rose-300'
+        : 'text-3xl font-bold tracking-tight mb-4 text-white';
+
+      document.getElementById('summaryFreeBadge').textContent = `${pct}%`;
+
+      const paidPct = totalInv > 0 ? Math.min(100, (paidExp / totalInv) * 100) : 0;
+      const pendPct = totalInv > 0 ? Math.min(100 - paidPct, (pendingExp / totalInv) * 100) : 0;
+      document.getElementById('barPaid').style.width = `${paidPct}%`;
+      document.getElementById('barPending').style.width = `${pendPct}%`;
+    }
+
+    function getTypeBadge(type) {
+      const map = {
+        FD: 'bg-teal-50 text-teal-700 border-teal-200',
+        RD: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        Cash: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        MF: 'bg-purple-50 text-purple-700 border-purple-200',
+        Other: 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+      return map[type] || map.Other;
+    }
+
+    function getCategoryBadge(cat) {
+      const map = {
+        'Home & Appliances': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Education & Insurance': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Vehicles': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Utilities': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'Other': 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+      return map[cat] || map.Other;
+    }
+
+    function renderInvestments() {
+      const container = document.getElementById('investmentsList');
+      const sortBy = document.getElementById('sortInvestments').value;
+
+      const list = [...appState.investments].sort((a, b) => {
+        if (sortBy === 'amount') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3">
+            <p class="text-sm font-medium text-slate-500">No investments yet</p>
+            <button onclick="openInvestmentModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">
+              <span>+ Add</span>
+            </button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(inv => `
+        <div onclick="openInvestmentModal('${inv.id}')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-teal-300 active:scale-[0.99] cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(inv.name)}</p>
+            <span class="text-sm font-bold text-slate-900 shrink-0">${formatINR(inv.amount)}</span>
+          </div>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getTypeBadge(inv.type)}">${escapeHTML(inv.type)}</span>
+            <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              ${formatDate(inv.dueDate)}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setExpenseFilter(filter) {
+      expenseFilter = filter;
+      ['all', 'pending', 'paid'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        btn.className = f === filter
+          ? 'px-3 py-1 rounded-lg bg-white text-slate-800 shadow-sm transition'
+          : 'px-3 py-1 rounded-lg text-slate-600 transition';
+      });
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const container = document.getElementById('expensesList');
+      const sortBy = document.getElementById('sortExpenses').value;
+
+      const list = appState.expenses
+        .filter(e => {
+          if (expenseFilter === 'pending') return !e.paid;
+          if (expenseFilter === 'paid') return e.paid;
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortBy === 'amount') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+          if (!a.dueDate && !b.dueDate) return 0;
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return a.dueDate.localeCompare(b.dueDate);
+        });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3">
+            <p class="text-sm font-medium text-slate-500">No planned expenses yet</p>
+            <button onclick="openExpenseModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">
+              <span>+ Add</span>
+            </button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(exp => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border transition flex items-center gap-3 ${exp.paid ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'}">
+          <button onclick="toggleExpensePaid('${exp.id}')" aria-label="Toggle paid" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${exp.paid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-teal-600 text-transparent'}">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+
+          <div onclick="openExpenseModal('${exp.id}')" class="flex-1 min-w-0 cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-semibold truncate ${exp.paid ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHTML(exp.name)}</p>
+              <span class="text-sm font-bold shrink-0 ${exp.paid ? 'text-emerald-700' : 'text-slate-900'}">${formatINR(exp.amount)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-2">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getCategoryBadge(exp.category)} truncate">${escapeHTML(exp.category)}</span>
+              <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1 shrink-0">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                ${formatDate(exp.dueDate)}
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleExpensePaid(id) {
+      const exp = appState.expenses.find(e => e.id === id);
+      if (!exp) return;
+      exp.paid = !exp.paid;
+      saveState();
+      renderAll();
+      showToast(exp.paid ? 'Marked as Paid' : 'Marked as Pending');
+    }
+
+    // INVESTMENT MODAL
+    function openInvestmentModal(id = null) {
+      const delBtn = document.getElementById('deleteInvBtn');
+      if (id) {
+        const inv = appState.investments.find(i => i.id === id);
+        if (!inv) return;
+        document.getElementById('invModalTitle').textContent = 'Edit Investment';
+        document.getElementById('invId').value = inv.id;
+        document.getElementById('invName').value = inv.name;
+        document.getElementById('invType').value = inv.type;
+        document.getElementById('invAmount').value = inv.amount;
+        document.getElementById('invDueDate').value = inv.dueDate || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('invModalTitle').textContent = 'Add Investment';
+        document.getElementById('invId').value = '';
+        document.getElementById('invName').value = '';
+        document.getElementById('invType').value = 'FD';
+        document.getElementById('invAmount').value = '';
+        document.getElementById('invDueDate').value = '';
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('investmentModal').classList.remove('hidden');
+    }
+
+    function closeInvestmentModal() {
+      document.getElementById('investmentModal').classList.add('hidden');
+    }
+
+    function saveInvestment(e) {
+      e.preventDefault();
+      const id = document.getElementById('invId').value;
+      const item = {
+        id: id || ('i_' + Date.now()),
+        name: document.getElementById('invName').value.trim(),
+        type: document.getElementById('invType').value,
+        amount: Number(document.getElementById('invAmount').value) || 0,
+        dueDate: document.getElementById('invDueDate').value
+      };
+      if (!item.name) return;
+
+      if (id) {
+        const idx = appState.investments.findIndex(i => i.id === id);
+        if (idx !== -1) appState.investments[idx] = item;
+        showToast('Investment updated');
+      } else {
+        appState.investments.push(item);
+        showToast('Investment added');
+      }
+      saveState();
+      renderAll();
+      closeInvestmentModal();
+    }
+
+    function deleteInvestment() {
+      const id = document.getElementById('invId').value;
+      if (!id) return;
+      appState.investments = appState.investments.filter(i => i.id !== id);
+      saveState();
+      renderAll();
+      closeInvestmentModal();
+      showToast('Investment deleted');
+    }
+
+    // EXPENSE MODAL
+    function openExpenseModal(id = null) {
+      const delBtn = document.getElementById('deleteExpBtn');
+      if (id) {
+        const exp = appState.expenses.find(e => e.id === id);
+        if (!exp) return;
+        document.getElementById('expModalTitle').textContent = 'Edit Planned Expense';
+        document.getElementById('expId').value = exp.id;
+        document.getElementById('expName').value = exp.name;
+        document.getElementById('expCategory').value = exp.category;
+        document.getElementById('expAmount').value = exp.amount;
+        document.getElementById('expDueDate').value = exp.dueDate || '';
+        document.getElementById('expPaidToggle').checked = !!exp.paid;
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('expModalTitle').textContent = 'Add Planned Expense';
+        document.getElementById('expId').value = '';
+        document.getElementById('expName').value = '';
+        document.getElementById('expCategory').value = 'Home & Appliances';
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expDueDate').value = '';
+        document.getElementById('expPaidToggle').checked = false;
+        delBtn.classList.add('hidden');
+      }
+      updatePaidToggleLabel();
+      document.getElementById('expenseModal').classList.remove('hidden');
+    }
+
+    function closeExpenseModal() {
+      document.getElementById('expenseModal').classList.add('hidden');
+    }
+
+    function updatePaidToggleLabel() {
+      const checked = document.getElementById('expPaidToggle').checked;
+      const lbl = document.getElementById('expPaidLabel');
+      lbl.textContent = checked ? 'Paid' : 'Pending';
+      lbl.className = checked ? 'ms-2 text-xs font-bold text-emerald-700' : 'ms-2 text-xs font-semibold text-slate-600';
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      const id = document.getElementById('expId').value;
+      const item = {
+        id: id || ('e_' + Date.now()),
+        name: document.getElementById('expName').value.trim(),
+        category: document.getElementById('expCategory').value,
+        amount: Number(document.getElementById('expAmount').value) || 0,
+        dueDate: document.getElementById('expDueDate').value,
+        paid: document.getElementById('expPaidToggle').checked
+      };
+      if (!item.name) return;
+
+      if (id) {
+        const idx = appState.expenses.findIndex(x => x.id === id);
+        if (idx !== -1) appState.expenses[idx] = item;
+        showToast('Expense updated');
+      } else {
+        appState.expenses.push(item);
+        showToast('Expense added');
+      }
+      saveState();
+      renderAll();
+      closeExpenseModal();
+    }
+
+    function deleteExpense() {
+      const id = document.getElementById('expId').value;
+      if (!id) return;
+      appState.expenses = appState.expenses.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+      closeExpenseModal();
+      showToast('Expense deleted');
+    }
+
+    // SETTINGS / BACKUP / RESET
+    function openSettingsModal() {
+      resetArmed = false;
+      const btn = document.getElementById('resetBtn');
+      btn.textContent = 'Reset All to Zero';
+      btn.className = 'w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MyFund_Tracker_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.investments) && Array.isArray(parsed.expenses)) {
+            appState = parsed;
+            saveState();
+            renderAll();
+            closeSettingsModal();
+            showToast('Backup imported');
+          } else {
+            showToast('Invalid file format');
+          }
+        } catch (err) {
+          showToast('Could not read file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function handleResetClick() {
+      const btn = document.getElementById('resetBtn');
+      if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = 'Tap again to confirm reset';
+        btn.className = 'w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold transition';
+        return;
+      }
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('Data reset');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
