@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MyFund%20Tracker%22%2C%22short_name%22%3A%22MyFund%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23f4f6f8%22%2C%22theme_color%22%3A%22%230f766e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520100%2520100%27%253E%253Crect%2520width%3D%27100%27%2520height%3D%27100%27%2520rx%3D%2724%27%2520fill%3D%27%25230f766e%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2755%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27sans-serif%27%2520font-size%3D%2752%27%2520font-weight%3D%27bold%27%2520fill%3D%27white%27%253E%E2%82%B9%253C%2Ftext%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MyFund%20Tracker%22%2C%22short_name%22%3A%22MyFund%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23f4f6f8%22%2C%22theme_color%22%3A%22%230f766e%22%7D" />
   <title>MyFund Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -20,9 +20,9 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 pb-20">
+<body class="text-slate-800 pb-24">
 
-  <!-- Global Error Banner (shows runtime errors visibly instead of breaking silently) -->
+  <!-- Inline Error Banner -->
   <div id="errorBanner" class="hidden bg-rose-700 text-white text-xs px-4 py-2.5 sticky top-0 z-50 shadow-md">
     <div class="max-w-lg mx-auto flex items-start justify-between gap-2">
       <div id="errorBannerText" class="font-medium break-all"></div>
@@ -41,7 +41,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-tight">MyFund Tracker</h1>
-          <p class="text-[10px] text-teal-200 leading-tight">Offline PWA · Local Storage</p>
+          <p class="text-[10px] text-teal-200 leading-tight">Private Offline PWA</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@
 
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- Top Summary Card -->
+    <!-- Summary Header -->
     <section class="bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 rounded-2xl p-5 text-white shadow-md">
       <div class="flex items-center justify-between mb-1">
         <span class="text-xs font-medium uppercase tracking-wider text-teal-200">Remaining Balance</span>
@@ -65,7 +65,6 @@
       <div id="summaryRemaining" class="text-3xl font-bold tracking-tight mb-4">₹0</div>
 
       <div class="w-full bg-white/15 rounded-full h-1.5 mb-4 overflow-hidden flex">
-        <div id="barPaid" class="bg-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
         <div id="barPending" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
       </div>
 
@@ -75,13 +74,14 @@
           <p id="summaryAssets" class="text-base font-bold mt-0.5">₹0</p>
         </div>
         <div class="text-right">
-          <p class="text-[11px] text-amber-200">Total Planned Expenses</p>
+          <p class="text-[11px] text-amber-200">Pending Planned</p>
           <p id="summaryExpenses" class="text-base font-bold text-amber-300 mt-0.5">₹0</p>
+          <p id="summaryPaidNote" class="hidden text-[10px] text-emerald-200 mt-0.5"></p>
         </div>
       </div>
     </section>
 
-    <!-- Source Bucket Summary (In / Plan / Avail - no double counting) -->
+    <!-- Source Bucket Summary -->
     <section id="bucketSummarySection" class="space-y-1.5 hidden">
       <div class="flex items-center justify-between px-0.5">
         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Source Bucket Summary</h2>
@@ -90,14 +90,14 @@
       <div id="bucketSummaryList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- Segmented Top Tab Switcher -->
+    <!-- Single Top Segmented Tab Bar (Assets / Planned) -->
     <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1 sticky top-[62px] z-20 backdrop-blur-sm">
       <button id="tabAssets" type="button" onclick="switchTab('assets')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm">
         <span>Assets</span>
         <span id="countAssets" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800">0</span>
       </button>
       <button id="tabExpenses" type="button" onclick="switchTab('expenses')" class="py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600">
-        <span>Planned Expenses</span>
+        <span>Planned</span>
         <span id="countExpenses" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/70 text-slate-700">0</span>
       </button>
     </div>
@@ -127,20 +127,16 @@
           <option value="amount">Sort by Amount</option>
         </select>
       </div>
-      <div class="flex items-center gap-2">
+      <div>
         <select id="filterExpenseCategory" onchange="setCategoryFilter(this.value)" class="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
           <option value="all">All Categories</option>
-          <option value="House Construction">House Construction</option>
+          <option value="Home Construction">Home Construction</option>
           <option value="Appliances">Appliances</option>
-          <option value="Home Decor">Home Decor</option>
           <option value="Education">Education</option>
           <option value="Insurance">Insurance</option>
-          <option value="Vehicles">Vehicles</option>
-          <option value="Maintenance & Service">Maintenance &amp; Service</option>
-          <option value="Utilities & Internet">Utilities &amp; Internet</option>
-          <option value="Medical & Health">Medical &amp; Health</option>
+          <option value="Vehicle">Vehicle</option>
+          <option value="Utilities">Utilities</option>
           <option value="Travel">Travel</option>
-          <option value="Gifts & Festivals">Gifts &amp; Festivals</option>
           <option value="Other">Other</option>
         </select>
       </div>
@@ -156,63 +152,88 @@
     </svg>
   </button>
 
-  <!-- Toast (pointer-events-none so it never blocks clicks) -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 max-w-[90vw] text-center"></div>
 
   <!-- MODAL: Add / Edit Asset -->
   <div id="assetModal" class="fixed inset-0 z-40 hidden">
     <div class="fixed inset-0 bg-slate-900/50" onclick="closeAssetModal()"></div>
-    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50">
-      <div class="flex items-center justify-between mb-4">
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl z-50 max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 shrink-0 bg-white">
         <h3 id="assetModalTitle" class="text-base font-bold text-slate-800">Add Asset</h3>
         <button type="button" onclick="closeAssetModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form onsubmit="saveAsset(event)" class="space-y-3.5">
-        <input type="hidden" id="assetId" />
+      <form id="assetForm" onsubmit="saveAsset(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div class="p-5 space-y-3.5 overflow-y-auto flex-1 min-h-0">
+          <input type="hidden" id="assetId" />
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Name / Title</label>
-          <input type="text" id="assetName" required placeholder="e.g., Fixed Deposit or Amazon Gift Card" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Source Bucket</label>
-            <select id="assetType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <option value="FD">FD</option>
-              <option value="RD">RD</option>
-              <option value="MF">MF</option>
-              <option value="Cash">Cash</option>
-              <option value="Savings Bank">Savings Bank</option>
-              <option value="Gold/SGB">Gold/SGB</option>
-              <option value="PPF/EPF">PPF/EPF</option>
-              <option value="Reward Points">Reward Points</option>
-              <option value="Gift Cards">Gift Cards</option>
-              <option value="Other">Other</option>
-            </select>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Name / Title</label>
+            <input type="text" id="assetName" required placeholder="e.g., HDFC FD #1 or Gold Coin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Source Bucket</label>
+              <select id="assetBucket" onchange="toggleGoldHelper(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <option value="FD">FD</option>
+                <option value="RD">RD</option>
+                <option value="MF">MF</option>
+                <option value="Cash">Cash</option>
+                <option value="PF / PPF / EPF">PF / PPF / EPF</option>
+                <option value="Gold">Gold</option>
+                <option value="Gold Bond">Gold Bond</option>
+                <option value="Bonds">Bonds</option>
+                <option value="Rewards &amp; Gift Cards">Rewards &amp; Gift Cards</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Value (₹)</label>
+              <input type="number" id="assetAmount" required min="0" step="1" inputmode="numeric" placeholder="200000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+          </div>
+
+          <!-- Gold / Gold Bond Weight Helper -->
+          <div id="goldWeightHelper" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-amber-950">Gold Weight (1 poun = 8g)</span>
+              <span id="goldGramsReadout" class="text-[11px] font-semibold text-amber-800">0 g (0 poun)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="goldWeightInput" type="number" step="any" min="0" inputmode="decimal" placeholder="Qty" oninput="syncGoldHelper()" class="px-2.5 py-2 text-xs rounded-lg border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <select id="goldUnitSelect" onchange="syncGoldHelper()" class="px-2 py-2 text-xs rounded-lg border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="g">Grams (g)</option>
+                <option value="poun">Poun (8g)</option>
+                <option value="kg">Kg (1000g)</option>
+              </select>
+              <input id="goldRateInput" type="number" step="any" min="0" inputmode="decimal" placeholder="₹ / g (opt)" oninput="syncGoldHelper()" class="px-2.5 py-2 text-xs rounded-lg border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="applyGoldRateToValue()" class="text-xs font-semibold text-amber-900 underline hover:text-amber-950">
+                Calculate &amp; fill Value (₹)
+              </button>
+              <p id="goldCalcHint" class="text-[10px] text-amber-800 font-medium hidden"></p>
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
-            <input type="number" id="assetAmount" required min="0" step="1" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Maturity / Expiry Date (Optional)</label>
+            <input type="date" id="assetDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+            <input type="text" id="assetNotes" placeholder="Optional note..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Maturity / Expiry Date</label>
-          <input type="date" id="assetDueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
-          <input type="text" id="assetNotes" placeholder="Optional note..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
-
-        <div class="flex items-center gap-2.5 pt-2">
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0 flex items-center gap-2.5">
           <button type="button" id="deleteAssetBtn" onclick="deleteAsset()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-semibold transition">Delete</button>
-          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save</button>
+          <button type="button" onclick="closeAssetModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition">Cancel</button>
+          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save Asset</button>
         </div>
       </form>
     </div>
@@ -221,7 +242,7 @@
   <!-- MODAL: Add / Edit Planned Expense -->
   <div id="expenseModal" class="fixed inset-0 z-40 hidden">
     <div class="fixed inset-0 bg-slate-900/50" onclick="closeExpenseModal()"></div>
-    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50 max-h-[90vh] overflow-y-auto">
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-50 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="expModalTitle" class="text-base font-bold text-slate-800">Add Planned Expense</h3>
         <button type="button" onclick="closeExpenseModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100" aria-label="Close">
@@ -241,43 +262,44 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
             <select id="expCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <option value="House Construction">House Construction</option>
+              <option value="Home Construction">Home Construction</option>
               <option value="Appliances">Appliances</option>
-              <option value="Home Decor">Home Decor</option>
               <option value="Education">Education</option>
               <option value="Insurance">Insurance</option>
-              <option value="Vehicles">Vehicles</option>
-              <option value="Maintenance & Service">Maintenance &amp; Service</option>
-              <option value="Utilities & Internet">Utilities &amp; Internet</option>
-              <option value="Medical & Health">Medical &amp; Health</option>
+              <option value="Vehicle">Vehicle</option>
+              <option value="Utilities">Utilities</option>
               <option value="Travel">Travel</option>
-              <option value="Gifts & Festivals">Gifts &amp; Festivals</option>
               <option value="Other">Other</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (₹)</label>
-            <input type="number" id="expAmount" required min="0" step="1" placeholder="40000" oninput="onExpAmountInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <input type="number" id="expAmount" required min="0" step="1" inputmode="numeric" placeholder="40000" oninput="onExpAmountInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
         </div>
 
-        <!-- Multi-Select Source Buckets -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-600">Source Buckets (select 1 or more)</label>
-            <span id="expBucketsHint" class="text-[11px] font-medium text-teal-700">1 selected</span>
-          </div>
-          <div id="expBucketsGrid" class="flex flex-wrap gap-1.5"></div>
+        <!-- Simplified Single-Row Source Allocation Toggle -->
+        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <label for="expSourceToggle" class="text-xs font-semibold text-slate-800 cursor-pointer">Source Allocation</label>
+          <label class="inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="expSourceToggle" onchange="toggleSourceAllocation(this.checked)" class="sr-only peer" />
+            <div class="relative w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-700"></div>
+          </label>
         </div>
 
-        <!-- Per-Source Fund Allocation -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+        <!-- Direct Asset Allocation Section -->
+        <div id="expAllocationSection" class="space-y-2.5 hidden">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Allocate per Source</span>
-            <button type="button" id="splitEvenlyBtn" onclick="splitAllocationsEvenly()" class="hidden text-[11px] font-semibold text-teal-700 hover:underline">Split evenly</button>
+            <div id="expBucketFilterChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1 min-w-0"></div>
+            <button type="button" onclick="autoFillEarliestDue()" class="shrink-0 text-[11px] font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-lg transition">
+              Auto-fill earliest due
+            </button>
           </div>
-          <div id="expAllocationsList" class="space-y-2"></div>
-          <div id="expAllocationStatus" class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/80"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+            <div id="expAssetsAllocationList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+            <div id="expAllocationStatus" class="flex items-center justify-between gap-2 text-[11px] pt-2 border-t border-slate-200/80"></div>
+          </div>
         </div>
 
         <div>
@@ -293,7 +315,7 @@
         <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
           <span class="text-xs font-semibold text-slate-700">Status</span>
           <label class="inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="expPaidToggle" onchange="updatePaidToggleLabel()" class="sr-only peer">
+            <input type="checkbox" id="expPaidToggle" onchange="updatePaidToggleLabel()" class="sr-only peer" />
             <div class="relative w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
             <span id="expPaidLabel" class="ms-2 text-xs font-semibold text-slate-600">Planned</span>
           </label>
@@ -301,9 +323,37 @@
 
         <div class="flex items-center gap-2.5 pt-2">
           <button type="button" id="deleteExpBtn" onclick="deleteExpense()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm font-semibold transition">Delete</button>
-          <button type="submit" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save</button>
+          <button type="submit" id="saveExpBtn" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- FALLBACK MODAL: Legacy Bucket-Only Deduction -->
+  <div id="settleModal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-slate-900/50" onclick="closeSettleModal()"></div>
+    <div class="fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md max-h-[88vh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden z-50">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Legacy Asset Deduction</h3>
+          <p id="settleExpenseSubtitle" class="text-xs text-slate-500 mt-0.5 truncate max-w-[240px]"></p>
+        </div>
+        <button type="button" onclick="closeSettleModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition" aria-label="Close">✕</button>
+      </div>
+      <div id="settleBucketsContainer" class="p-4 overflow-y-auto space-y-3 flex-1 bg-slate-50"></div>
+      <div class="p-4 border-t border-slate-200 bg-white space-y-2">
+        <button type="button" id="confirmSettleBtn" onclick="confirmSettleDeduction()" class="w-full bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold py-3 rounded-xl transition">
+          Confirm &amp; Mark Paid
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="markPaidWithoutDeducting()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Mark Paid Only
+          </button>
+          <button type="button" onclick="closeSettleModal()" class="py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+            Cancel
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -328,7 +378,7 @@
       </label>
 
       <button type="button" onclick="openStorageInspector()" class="w-full flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold py-2.5 rounded-xl transition">
-        Recover Old Data / Storage Inspector
+        Storage Inspector &amp; Recovery
       </button>
 
       <div class="pt-2 border-t border-slate-200">
@@ -359,7 +409,7 @@
   </div>
 
   <script>
-    // Global error guard
+    // Global inline error guard
     function showErrorBanner(msg) {
       var banner = document.getElementById('errorBanner');
       var text = document.getElementById('errorBannerText');
@@ -386,77 +436,136 @@
       'myfund_planner'
     ];
 
-    var ASSET_BUCKETS = [
+    var BUCKET_ORDER = [
       'FD',
       'RD',
       'MF',
       'Cash',
-      'Savings Bank',
-      'Gold/SGB',
-      'PPF/EPF',
-      'Reward Points',
-      'Gift Cards',
-      'Other'
+      'PF / PPF / EPF',
+      'Gold',
+      'Gold Bond',
+      'Bonds',
+      'Rewards & Gift Cards'
     ];
+
+    var GOLD_UNIT_TO_GRAMS = {
+      g: 1,
+      poun: 8,
+      kg: 1000
+    };
 
     var EXPENSE_CATEGORIES = [
-      'House Construction',
+      'Home Construction',
       'Appliances',
-      'Home Decor',
       'Education',
       'Insurance',
-      'Vehicles',
-      'Maintenance & Service',
-      'Utilities & Internet',
-      'Medical & Health',
+      'Vehicle',
       'Travel',
-      'Gifts & Festivals',
+      'Utilities',
       'Other'
     ];
-
-    var DEFAULT_STATE = { assets: [], expenses: [] };
 
     var recoveredOnStartup = false;
     var activeTab = 'assets';
     var expenseFilter = 'all';
     var categoryFilter = 'all';
     var bucketFilter = 'all';
+    var modalBucketFilter = 'All';
     var resetArmed = false;
-    var selectedExpBuckets = ['Cash'];
-    var expAllocations = { Cash: 0 };
+    var tempAssetAllocations = {};
+    var tempAssetRawInputs = {};
     var toastTimer = null;
+    var pendingLegacySettle = null;
 
     var appState = loadState();
 
-    function getExpenseAllocations(exp) {
-      if (!exp) return { Other: 0 };
-      var total = Number(exp.amount) || 0;
+    function normalizeBucket(bucket) {
+      var b = String(bucket || '').trim();
+      if (b === 'Gold/SGB' || b === 'SGB') return 'Gold Bond';
+      if (b === 'PPF' || b === 'PPF/EPF' || b === 'PF' || b === 'EPF') return 'PF / PPF / EPF';
+      if (b === 'Sovereign Bond' || b === 'Bond') return 'Bonds';
+      if (b === 'Reward Points' || b === 'Gift Cards' || b === 'Rewards') return 'Rewards & Gift Cards';
+      if (BUCKET_ORDER.indexOf(b) !== -1) return b;
+      return 'Cash';
+    }
 
-      if (exp.allocations && typeof exp.allocations === 'object' && !Array.isArray(exp.allocations)) {
-        var clean = {};
-        var allocKeys = Object.keys(exp.allocations);
-        for (var i = 0; i < allocKeys.length; i++) {
-          var k = allocKeys[i];
-          var val = Number(exp.allocations[k]);
-          clean[String(k)] = Number.isFinite(val) && val >= 0 ? val : 0;
+    function normalizeCategory(cat) {
+      var c = String(cat || '').trim();
+      if (EXPENSE_CATEGORIES.indexOf(c) !== -1) return c;
+      if (c === 'House Construction') return 'Home Construction';
+      if (c === 'Vehicles') return 'Vehicle';
+      if (c === 'Utilities & Internet') return 'Utilities';
+      return 'Other';
+    }
+
+    function normalizeGoldMeta(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      var unit = (raw.unit === 'poun' || raw.unit === 'kg' || raw.unit === 'g') ? raw.unit : 'g';
+      var weight = Number(raw.weight);
+      var grams = Number(raw.grams);
+      var ratePerGram = Number(raw.ratePerGram);
+
+      if (!Number.isFinite(weight) || weight <= 0) {
+        if (Number.isFinite(grams) && grams > 0) {
+          weight = unit === 'poun' ? +(grams / 8).toFixed(3) : (unit === 'kg' ? +(grams / 1000).toFixed(4) : grams);
+        } else {
+          return null;
         }
-        if (Object.keys(clean).length > 0) return clean;
       }
 
+      if (!Number.isFinite(grams) || grams <= 0) {
+        grams = +(weight * (GOLD_UNIT_TO_GRAMS[unit] || 1)).toFixed(3);
+      }
+
+      return {
+        unit: unit,
+        weight: weight,
+        grams: grams,
+        ratePerGram: (Number.isFinite(ratePerGram) && ratePerGram > 0) ? ratePerGram : 0
+      };
+    }
+
+    function getExpenseAssetAllocations(exp) {
+      if (!exp || exp.planOnly) return {};
+      var result = {};
+      if (exp.assetAllocations && typeof exp.assetAllocations === 'object' && !Array.isArray(exp.assetAllocations)) {
+        Object.keys(exp.assetAllocations).forEach(function (assetId) {
+          var amt = Number(exp.assetAllocations[assetId]);
+          if (Number.isFinite(amt) && amt > 0) result[String(assetId)] = amt;
+        });
+      }
+      return result;
+    }
+
+    function getLegacyBucketAllocations(exp) {
+      if (!exp || exp.planOnly) return {};
+      if (Object.keys(getExpenseAssetAllocations(exp)).length > 0) return {};
+      if (exp.allocations && typeof exp.allocations === 'object' && !Array.isArray(exp.allocations)) {
+        var clean = {};
+        Object.keys(exp.allocations).forEach(function (k) {
+          var val = Number(exp.allocations[k]);
+          if (Number.isFinite(val) && val > 0) clean[normalizeBucket(k)] = val;
+        });
+        if (Object.keys(clean).length > 0) return clean;
+      }
       if (Array.isArray(exp.buckets) && exp.buckets.length > 0) {
+        var total = Number(exp.amount) || 0;
         var split = {};
         var count = exp.buckets.length;
         var base = Math.floor(total / count);
         var rem = total - base * count;
-        for (var j = 0; j < count; j++) {
-          split[String(exp.buckets[j])] = base + (j === 0 ? rem : 0);
+        for (var i = 0; i < count; i++) {
+          var b = normalizeBucket(exp.buckets[i]);
+          split[b] = (split[b] || 0) + base + (i === 0 ? rem : 0);
         }
         return split;
       }
-
-      var single = {};
-      single[exp.bucket ? String(exp.bucket) : 'Other'] = total;
-      return single;
+      if (exp.bucket) {
+        var single = {};
+        single[normalizeBucket(exp.bucket)] = Number(exp.amount) || 0;
+        return single;
+      }
+      return {};
     }
 
     function normalizeState(parsed) {
@@ -475,30 +584,53 @@
         : (Array.isArray(parsed.plannedExpenses) ? parsed.plannedExpenses : []);
 
       var assets = rawAssets.map(function (item, idx) {
+        var bucket = normalizeBucket(item && (item.bucket || item.type));
+        var goldMeta = (bucket === 'Gold' || bucket === 'Gold Bond')
+          ? normalizeGoldMeta(item && item.goldMeta)
+          : null;
         return {
           id: item && item.id ? String(item.id) : ('a_' + Date.now() + '_' + idx),
           name: item && item.name ? String(item.name) : 'Untitled Asset',
-          type: item && item.type ? String(item.type) : (item && item.bucket ? String(item.bucket) : 'Other'),
-          amount: Number(item && item.amount) || 0,
-          dueDate: item && item.dueDate ? String(item.dueDate) : '',
-          notes: item && item.notes ? String(item.notes) : ''
+          bucket: bucket,
+          amount: Math.max(0, Number(item && item.amount) || 0),
+          dueDate: item && (item.dueDate || item.maturityDate) ? String(item.dueDate || item.maturityDate) : '',
+          notes: item && item.notes ? String(item.notes) : '',
+          goldMeta: goldMeta
         };
       });
 
       var expenses = rawExpenses.map(function (exp, idx) {
-        var allocations = getExpenseAllocations(exp);
-        var buckets = Object.keys(allocations);
+        var assetAllocations = getExpenseAssetAllocations(exp);
+        var legacyAllocations = getLegacyBucketAllocations(exp);
+        var hasDirect = Object.keys(assetAllocations).length > 0;
+        var hasLegacy = Object.keys(legacyAllocations).length > 0;
+        var isPlanOnly = Boolean(exp && exp.planOnly) || (!hasDirect && !hasLegacy);
+
+        var settledItems = Array.isArray(exp && exp.settledItems)
+          ? exp.settledItems
+              .filter(function (s) { return s && s.assetId && Number(s.amount) > 0; })
+              .map(function (s) {
+                return {
+                  assetId: String(s.assetId),
+                  assetName: s.assetName ? String(s.assetName) : '',
+                  bucket: normalizeBucket(s.bucket),
+                  amount: Number(s.amount) || 0
+                };
+              })
+          : [];
+
         return {
           id: exp && exp.id ? String(exp.id) : ('e_' + Date.now() + '_' + idx),
-          name: exp && exp.name ? String(exp.name) : 'Untitled Expense',
-          category: exp && exp.category ? String(exp.category) : 'Other',
-          allocations: allocations,
-          buckets: buckets,
-          bucket: buckets[0] || 'Other',
-          amount: Number(exp && exp.amount) || 0,
+          name: exp && (exp.name || exp.title) ? String(exp.name || exp.title) : 'Untitled Expense',
+          category: normalizeCategory(exp && exp.category),
+          planOnly: isPlanOnly,
+          assetAllocations: isPlanOnly ? {} : assetAllocations,
+          legacyAllocations: (isPlanOnly || hasDirect) ? {} : legacyAllocations,
+          amount: Math.max(0, Number(exp && exp.amount) || 0),
           dueDate: exp && exp.dueDate ? String(exp.dueDate) : '',
           notes: exp && exp.notes ? String(exp.notes) : '',
-          paid: Boolean(exp && exp.paid)
+          paid: Boolean(exp && exp.paid),
+          settledItems: settledItems
         };
       });
 
@@ -570,38 +702,33 @@
       el.textContent = msg;
       el.classList.remove('opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { el.classList.add('opacity-0'); }, 2200);
+      toastTimer = setTimeout(function () { el.classList.add('opacity-0'); }, 2600);
     }
 
-    function getTypeBadge(type) {
+    function getBucketBadge(bucket) {
       var map = {
         FD: 'bg-teal-50 text-teal-700 border-teal-200',
         RD: 'bg-indigo-50 text-indigo-700 border-indigo-200',
         MF: 'bg-purple-50 text-purple-700 border-purple-200',
         Cash: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'Savings Bank': 'bg-sky-50 text-sky-700 border-sky-200',
-        'Gold/SGB': 'bg-amber-50 text-amber-700 border-amber-200',
-        'PPF/EPF': 'bg-blue-50 text-blue-700 border-blue-200',
-        'Reward Points': 'bg-violet-50 text-violet-700 border-violet-200',
-        'Gift Cards': 'bg-pink-50 text-pink-700 border-pink-200',
-        Other: 'bg-slate-100 text-slate-700 border-slate-200'
+        'PF / PPF / EPF': 'bg-cyan-50 text-cyan-800 border-cyan-200',
+        Gold: 'bg-amber-50 text-amber-700 border-amber-200',
+        'Gold Bond': 'bg-yellow-50 text-yellow-800 border-yellow-300',
+        Bonds: 'bg-blue-50 text-blue-700 border-blue-200',
+        'Rewards & Gift Cards': 'bg-pink-50 text-pink-700 border-pink-200'
       };
-      return map[type] || map.Other;
+      return map[bucket] || 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
     function getCategoryBadge(cat) {
       var map = {
-        'House Construction': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Home Construction': 'bg-blue-50 text-blue-700 border-blue-200',
         'Appliances': 'bg-cyan-50 text-cyan-700 border-cyan-200',
-        'Home Decor': 'bg-pink-50 text-pink-700 border-pink-200',
         'Education': 'bg-indigo-50 text-indigo-700 border-indigo-200',
         'Insurance': 'bg-rose-50 text-rose-700 border-rose-200',
-        'Vehicles': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Maintenance & Service': 'bg-orange-50 text-orange-700 border-orange-200',
-        'Utilities & Internet': 'bg-sky-50 text-sky-700 border-sky-200',
-        'Medical & Health': 'bg-red-50 text-red-700 border-red-200',
-        'Travel': 'bg-teal-50 text-teal-700 border-teal-200',
-        'Gifts & Festivals': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+        'Vehicle': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Utilities': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Travel': 'bg-emerald-50 text-emerald-700 border-emerald-200',
         'Other': 'bg-slate-100 text-slate-700 border-slate-200'
       };
       return map[cat] || map.Other;
@@ -634,11 +761,8 @@
     }
 
     function handleFabClick() {
-      if (activeTab === 'assets') {
-        openAssetModal();
-      } else {
-        openExpenseModal();
-      }
+      if (activeTab === 'assets') openAssetModal();
+      else openExpenseModal();
     }
 
     function setBucketFilter(bucket) {
@@ -665,6 +789,87 @@
       renderExpenses();
     }
 
+    function getAssetById(id) {
+      for (var i = 0; i < appState.assets.length; i++) {
+        if (appState.assets[i].id === id) return appState.assets[i];
+      }
+      return null;
+    }
+
+    function getAssetAvailableBalance(assetId, excludeExpenseId) {
+      var asset = getAssetById(assetId);
+      if (!asset) return 0;
+
+      var reserved = 0;
+      for (var i = 0; i < appState.expenses.length; i++) {
+        var exp = appState.expenses[i];
+        if (exp.paid) continue;
+        if (excludeExpenseId && exp.id === excludeExpenseId) continue;
+        var allocs = getExpenseAssetAllocations(exp);
+        if (allocs[assetId]) reserved += Number(allocs[assetId]) || 0;
+      }
+      return Math.max(0, (Number(asset.amount) || 0) - reserved);
+    }
+
+    // Gold weight helper functions
+    function isGoldBucket(bucket) {
+      return bucket === 'Gold' || bucket === 'Gold Bond';
+    }
+
+    function toggleGoldHelper(bucket) {
+      var box = document.getElementById('goldWeightHelper');
+      if (!box) return;
+      var show = isGoldBucket(normalizeBucket(bucket));
+      box.classList.toggle('hidden', !show);
+      if (show) syncGoldHelper();
+    }
+
+    function getGoldGrams() {
+      var qty = Number(document.getElementById('goldWeightInput').value);
+      var unit = document.getElementById('goldUnitSelect').value || 'g';
+      if (!Number.isFinite(qty) || qty <= 0) return 0;
+      return +(qty * (GOLD_UNIT_TO_GRAMS[unit] || 1)).toFixed(3);
+    }
+
+    function syncGoldHelper() {
+      var grams = getGoldGrams();
+      var pouns = +(grams / 8).toFixed(3);
+      var readout = document.getElementById('goldGramsReadout');
+      var hint = document.getElementById('goldCalcHint');
+      var amtInput = document.getElementById('assetAmount');
+      var rate = Number(document.getElementById('goldRateInput').value);
+
+      if (readout) readout.textContent = grams + ' g (' + pouns + ' poun)';
+
+      if (grams > 0 && Number.isFinite(rate) && rate > 0) {
+        var computed = Math.round(grams * rate);
+        if (amtInput) amtInput.value = computed;
+        if (hint) {
+          hint.textContent = 'Value auto-updated to ' + formatINR(computed) + ' (manual override allowed)';
+          hint.classList.remove('hidden');
+        }
+      } else if (hint) {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+      }
+    }
+
+    function applyGoldRateToValue() {
+      var grams = getGoldGrams();
+      var rate = Number(document.getElementById('goldRateInput').value);
+      if (grams <= 0) {
+        showToast('Enter gold weight first');
+        return;
+      }
+      if (!Number.isFinite(rate) || rate <= 0) {
+        showToast('Enter rate per gram (₹/g)');
+        return;
+      }
+      var amtInput = document.getElementById('assetAmount');
+      amtInput.value = Math.round(grams * rate);
+      showToast('Value updated from ' + grams + ' g');
+    }
+
     function renderAll() {
       renderSummary();
       renderBucketSummary();
@@ -676,14 +881,27 @@
 
     function renderSummary() {
       var totalAssets = appState.assets.reduce(function (s, i) { return s + (Number(i.amount) || 0); }, 0);
-      var totalExp = appState.expenses.reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
-      var paidExp = appState.expenses.filter(function (e) { return e.paid; }).reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
-      var pendingExp = totalExp - paidExp;
-      var remaining = totalAssets - totalExp;
+      var pendingExp = appState.expenses
+        .filter(function (e) { return !e.paid; })
+        .reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
+      var paidExp = appState.expenses
+        .filter(function (e) { return e.paid; })
+        .reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
+
+      var remaining = totalAssets - pendingExp;
       var pct = totalAssets > 0 ? Math.max(0, Math.round((remaining / totalAssets) * 1000) / 10) : 0;
 
       document.getElementById('summaryAssets').textContent = formatINR(totalAssets);
-      document.getElementById('summaryExpenses').textContent = formatINR(totalExp);
+      document.getElementById('summaryExpenses').textContent = formatINR(pendingExp);
+
+      var paidNote = document.getElementById('summaryPaidNote');
+      if (paidExp > 0) {
+        paidNote.textContent = 'Paid: ' + formatINR(paidExp);
+        paidNote.classList.remove('hidden');
+      } else {
+        paidNote.classList.add('hidden');
+      }
+
       var remEl = document.getElementById('summaryRemaining');
       remEl.textContent = formatINR(remaining);
       remEl.className = remaining < 0
@@ -692,9 +910,7 @@
 
       document.getElementById('summaryFreeBadge').textContent = pct + '% Free';
 
-      var paidPct = totalAssets > 0 ? Math.min(100, (paidExp / totalAssets) * 100) : 0;
-      var pendPct = totalAssets > 0 ? Math.min(100 - paidPct, (pendingExp / totalAssets) * 100) : 0;
-      document.getElementById('barPaid').style.width = paidPct + '%';
+      var pendPct = totalAssets > 0 ? Math.min(100, (pendingExp / totalAssets) * 100) : 0;
       document.getElementById('barPending').style.width = pendPct + '%';
     }
 
@@ -703,22 +919,35 @@
       var container = document.getElementById('bucketSummaryList');
       var map = {};
 
-      appState.assets.forEach(function (i) {
-        var b = i.type || 'Other';
-        if (!map[b]) map[b] = { inv: 0, exp: 0 };
-        map[b].inv += Number(i.amount) || 0;
+      appState.assets.forEach(function (a) {
+        var b = normalizeBucket(a.bucket);
+        if (!map[b]) map[b] = { inAmt: 0, planAmt: 0 };
+        map[b].inAmt += Number(a.amount) || 0;
       });
 
       appState.expenses.forEach(function (e) {
-        var allocs = getExpenseAllocations(e);
-        Object.keys(allocs).forEach(function (b) {
-          if (!map[b]) map[b] = { inv: 0, exp: 0 };
-          map[b].exp += Number(allocs[b]) || 0;
-        });
+        if (e.paid) return;
+        var allocs = getExpenseAssetAllocations(e);
+        var assetIds = Object.keys(allocs);
+        if (assetIds.length > 0) {
+          assetIds.forEach(function (assetId) {
+            var asset = getAssetById(assetId);
+            if (!asset) return;
+            var b = normalizeBucket(asset.bucket);
+            if (!map[b]) map[b] = { inAmt: 0, planAmt: 0 };
+            map[b].planAmt += Number(allocs[assetId]) || 0;
+          });
+        } else if (e.legacyAllocations) {
+          Object.keys(e.legacyAllocations).forEach(function (b) {
+            var nb = normalizeBucket(b);
+            if (!map[nb]) map[nb] = { inAmt: 0, planAmt: 0 };
+            map[nb].planAmt += Number(e.legacyAllocations[b]) || 0;
+          });
+        }
       });
 
-      var activeBuckets = ASSET_BUCKETS.filter(function (b) {
-        return map[b] && (map[b].inv > 0 || map[b].exp > 0);
+      var activeBuckets = BUCKET_ORDER.filter(function (b) {
+        return map[b] && (map[b].inAmt > 0 || map[b].planAmt > 0);
       });
 
       if (activeBuckets.length === 0) {
@@ -729,12 +958,8 @@
 
       container.innerHTML = activeBuckets.map(function (b) {
         var data = map[b];
-        var avail = data.inv - data.exp;
+        var avail = Math.max(0, data.inAmt - data.planAmt);
         var isActive = bucketFilter === b;
-        var availColor = isActive
-          ? (avail < 0 ? 'text-rose-200' : 'text-emerald-200')
-          : (avail < 0 ? 'text-rose-600' : 'text-emerald-700');
-
         return (
           '<button type="button" onclick="setBucketFilter(\'' + escapeHTML(b) + '\')" class="shrink-0 text-left rounded-xl px-3 py-2 border transition min-w-[138px] ' +
           (isActive ? 'bg-teal-700 text-white border-teal-700 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:border-teal-300') + '">' +
@@ -743,12 +968,12 @@
               (isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>' : '') +
             '</div>' +
             '<div class="text-[11px] mt-1 ' + (isActive ? 'text-teal-100' : 'text-slate-500') + '">' +
-              'In: <span class="font-semibold ' + (isActive ? 'text-white' : 'text-slate-800') + '">' + formatINR(data.inv) + '</span>' +
+              'In: <span class="font-semibold ' + (isActive ? 'text-white' : 'text-slate-800') + '">' + formatINR(data.inAmt) + '</span>' +
             '</div>' +
             '<div class="text-[11px] ' + (isActive ? 'text-amber-200' : 'text-amber-700') + '">' +
-              'Plan: <span class="font-semibold">' + formatINR(data.exp) + '</span>' +
+              'Plan: <span class="font-semibold">' + formatINR(data.planAmt) + '</span>' +
             '</div>' +
-            '<div class="text-[11px] mt-0.5 pt-0.5 border-t ' + (isActive ? 'border-white/20' : 'border-slate-100') + ' ' + availColor + '">' +
+            '<div class="text-[11px] mt-0.5 pt-0.5 border-t ' + (isActive ? 'border-white/20 text-emerald-200' : 'border-slate-100 text-emerald-700') + '">' +
               'Avail: <span class="font-bold">' + formatINR(avail) + '</span>' +
             '</div>' +
           '</button>'
@@ -761,7 +986,7 @@
       var sortBy = document.getElementById('sortAssets').value;
 
       var list = appState.assets.filter(function (item) {
-        return bucketFilter === 'all' || (item.type || 'Other') === bucketFilter;
+        return bucketFilter === 'all' || normalizeBucket(item.bucket) === bucketFilter;
       }).sort(function (a, b) {
         if (sortBy === 'amount') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
         if (!a.dueDate && !b.dueDate) return 0;
@@ -780,16 +1005,29 @@
       }
 
       container.innerHTML = list.map(function (asset) {
+        var isDepleted = (Number(asset.amount) || 0) === 0;
+        var gm = asset.goldMeta;
+        var goldMetaHtml = '';
+        if (gm && gm.grams > 0) {
+          var pouns = +(gm.grams / 8).toFixed(3);
+          goldMetaHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">' +
+            gm.grams + ' g · ' + pouns + ' poun</span>';
+        }
         return (
-          '<div onclick="openAssetModal(\'' + escapeHTML(asset.id) + '\')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 hover:border-teal-300 active:scale-[0.99] cursor-pointer transition">' +
+          '<div onclick="openAssetModal(\'' + escapeHTML(asset.id) + '\')" class="bg-white rounded-2xl p-3.5 shadow-sm border cursor-pointer transition active:scale-[0.99] ' +
+          (isDepleted ? 'border-slate-200 opacity-70' : 'border-slate-200/80 hover:border-teal-300') + '">' +
             '<div class="flex items-center justify-between gap-2">' +
               '<p class="text-sm font-semibold text-slate-800 truncate">' + escapeHTML(asset.name) + '</p>' +
-              '<span class="text-sm font-bold text-slate-900 shrink-0">' + formatINR(asset.amount) + '</span>' +
+              '<span class="text-sm font-bold shrink-0 ' + (isDepleted ? 'text-slate-400' : 'text-slate-900') + '">' + formatINR(asset.amount) + '</span>' +
             '</div>' +
             (asset.notes ? '<p class="text-[11px] text-slate-500 mt-1 truncate">' + escapeHTML(asset.notes) + '</p>' : '') +
-            '<div class="flex items-center justify-between mt-2">' +
-              '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ' + getTypeBadge(asset.type) + '">' + escapeHTML(asset.type) + '</span>' +
-              '<span class="text-[11px] font-medium text-slate-500 flex items-center gap-1">' +
+            '<div class="flex items-center justify-between gap-2 mt-2">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ' + getBucketBadge(asset.bucket) + '">' + escapeHTML(asset.bucket) + '</span>' +
+                goldMetaHtml +
+                (isDepleted ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Used</span>' : '') +
+              '</div>' +
+              '<span class="text-[11px] font-medium text-slate-500 flex items-center gap-1 shrink-0">' +
                 '<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
                   '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />' +
                 '</svg>' +
@@ -810,8 +1048,15 @@
         if (expenseFilter === 'paid' && !e.paid) return false;
         if (categoryFilter !== 'all' && e.category !== categoryFilter) return false;
         if (bucketFilter !== 'all') {
-          var allocs = getExpenseAllocations(e);
-          if (!Object.prototype.hasOwnProperty.call(allocs, bucketFilter)) return false;
+          var allocs = getExpenseAssetAllocations(e);
+          var matched = Object.keys(allocs).some(function (assetId) {
+            var a = getAssetById(assetId);
+            return a && normalizeBucket(a.bucket) === bucketFilter;
+          });
+          if (!matched && e.legacyAllocations) {
+            matched = Object.prototype.hasOwnProperty.call(e.legacyAllocations, bucketFilter);
+          }
+          if (!matched) return false;
         }
         return true;
       }).sort(function (a, b) {
@@ -832,14 +1077,29 @@
       }
 
       container.innerHTML = list.map(function (exp) {
-        var allocs = getExpenseAllocations(exp);
-        var buckets = Object.keys(allocs);
-        var isMulti = buckets.length > 1;
-        var bucketBadges = buckets.map(function (b) {
-          var label = isMulti ? escapeHTML(b) + ' · ' + formatINR(allocs[b]) : escapeHTML(b);
-          return '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ' + getTypeBadge(b) + '">' + label + '</span>';
-        }).join('');
+        var allocs = getExpenseAssetAllocations(exp);
+        var assetIds = Object.keys(allocs);
+        var badgesHtml = '';
 
+        if (assetIds.length === 0) {
+          var legKeys = Object.keys(exp.legacyAllocations || {});
+          if (legKeys.length > 0) {
+            badgesHtml = legKeys.map(function (b) {
+              return '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ' + getBucketBadge(b) + '">' + escapeHTML(b) + ' (legacy)</span>';
+            }).join('');
+          } else {
+            badgesHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Plan only</span>';
+          }
+        } else {
+          badgesHtml = assetIds.map(function (assetId) {
+            var a = getAssetById(assetId);
+            var label = a ? a.name : assetId;
+            var bucket = a ? a.bucket : 'Cash';
+            return '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ' + getBucketBadge(bucket) + '">' + escapeHTML(label) + ' · ' + formatINR(allocs[assetId]) + '</span>';
+          }).join('');
+        }
+
+        // No repeated "Settled from:" line on paid cards
         return (
           '<div class="bg-white rounded-2xl p-3.5 shadow-sm border transition flex items-start gap-3 ' + (exp.paid ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80') + '">' +
             '<button type="button" onclick="toggleExpensePaid(\'' + escapeHTML(exp.id) + '\')" aria-label="Toggle paid" class="w-6 h-6 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 transition ' + (exp.paid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-teal-600 text-transparent') + '">' +
@@ -856,7 +1116,7 @@
               '<div class="flex flex-wrap items-center justify-between gap-1.5 mt-2">' +
                 '<div class="flex flex-wrap items-center gap-1.5 min-w-0">' +
                   '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ' + getCategoryBadge(exp.category) + ' truncate max-w-[140px]">' + escapeHTML(exp.category) + '</span>' +
-                  bucketBadges +
+                  badgesHtml +
                 '</div>' +
                 '<span class="text-[11px] font-medium text-slate-500 flex items-center gap-1 shrink-0">' +
                   '<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
@@ -871,37 +1131,242 @@
       }).join('');
     }
 
+    // Direct settlement & undo
+    function restoreSettledItems(exp) {
+      if (!exp || !Array.isArray(exp.settledItems) || exp.settledItems.length === 0) return 0;
+      var restoredTotal = 0;
+      exp.settledItems.forEach(function (s) {
+        var asset = getAssetById(s.assetId);
+        if (asset) {
+          var amt = Number(s.amount) || 0;
+          asset.amount = (Number(asset.amount) || 0) + amt;
+          restoredTotal += amt;
+        }
+      });
+      exp.settledItems = [];
+      return restoredTotal;
+    }
+
+    function settleDirectAssetAllocations(exp) {
+      var allocs = getExpenseAssetAllocations(exp);
+      var assetIds = Object.keys(allocs);
+      var settledItems = [];
+
+      assetIds.forEach(function (assetId) {
+        var amt = Number(allocs[assetId]) || 0;
+        if (amt <= 0) return;
+        var asset = getAssetById(assetId);
+        if (asset) {
+          var deduct = Math.min(Number(asset.amount) || 0, amt);
+          asset.amount = Math.max(0, (Number(asset.amount) || 0) - deduct);
+          settledItems.push({
+            assetId: asset.id,
+            assetName: asset.name,
+            bucket: normalizeBucket(asset.bucket),
+            amount: deduct
+          });
+        }
+      });
+
+      exp.paid = true;
+      exp.settledItems = settledItems;
+      return settledItems.reduce(function (s, i) { return s + i.amount; }, 0);
+    }
+
+    function upsertExpense(exp, isNew) {
+      if (isNew) {
+        appState.expenses.push(exp);
+      } else {
+        var idx = appState.expenses.findIndex(function (x) { return x.id === exp.id; });
+        if (idx !== -1) appState.expenses[idx] = exp;
+      }
+    }
+
     function toggleExpensePaid(id) {
       var exp = appState.expenses.find(function (e) { return e.id === id; });
       if (!exp) return;
-      exp.paid = !exp.paid;
+
+      if (exp.paid) {
+        var restored = restoreSettledItems(exp);
+        exp.paid = false;
+        saveState();
+        renderAll();
+        showToast(restored > 0 ? 'Marked Planned · Restored ' + formatINR(restored) : 'Marked as Planned');
+        return;
+      }
+
+      var allocs = getExpenseAssetAllocations(exp);
+      if (Object.keys(allocs).length > 0) {
+        var deducted = settleDirectAssetAllocations(exp);
+        saveState();
+        renderAll();
+        showToast(deducted > 0 ? 'Marked Paid & deducted ' + formatINR(deducted) : 'Marked as Paid');
+        return;
+      }
+
+      var legacyKeys = Object.keys(exp.legacyAllocations || {});
+      if (legacyKeys.length > 0) {
+        openLegacySettleModal(exp, false);
+        return;
+      }
+
+      exp.paid = true;
+      exp.settledItems = [];
       saveState();
       renderAll();
-      showToast(exp.paid ? 'Marked as Paid' : 'Marked as Planned');
+      showToast('Marked as Paid (plan only)');
+    }
+
+    // Legacy fallback modal
+    function openLegacySettleModal(exp, isNewExpense) {
+      var bucketPlans = Object.keys(exp.legacyAllocations || {}).map(function (b) {
+        var target = Number(exp.legacyAllocations[b]) || 0;
+        var matches = appState.assets
+          .filter(function (a) { return normalizeBucket(a.bucket) === b && (Number(a.amount) || 0) > 0; })
+          .sort(function (a, c) {
+            if (!a.dueDate && !c.dueDate) return 0;
+            if (!a.dueDate) return 1;
+            if (!c.dueDate) return -1;
+            return a.dueDate.localeCompare(c.dueDate);
+          });
+        var rem = target;
+        var entries = matches.map(function (a) {
+          var avail = Number(a.amount) || 0;
+          var take = Math.min(avail, rem);
+          rem -= take;
+          return { assetId: a.id, assetName: a.name, dueDate: a.dueDate, available: avail, deduct: take };
+        });
+        return { bucket: b, target: target, entries: entries };
+      });
+
+      pendingLegacySettle = { exp: exp, isNewExpense: isNewExpense, bucketPlans: bucketPlans };
+      document.getElementById('settleExpenseSubtitle').textContent = exp.name + ' · ' + formatINR(exp.amount);
+      renderLegacySettleBody();
+      document.getElementById('settleModal').classList.remove('hidden');
+    }
+
+    function closeSettleModal() {
+      pendingLegacySettle = null;
+      document.getElementById('settleModal').classList.add('hidden');
+    }
+
+    function renderLegacySettleBody() {
+      var container = document.getElementById('settleBucketsContainer');
+      if (!container || !pendingLegacySettle) return;
+
+      container.innerHTML = pendingLegacySettle.bucketPlans.map(function (plan, pIdx) {
+        var rows = plan.entries.length === 0
+          ? '<p class="text-xs text-slate-500 italic">No active asset in ' + escapeHTML(plan.bucket) + '</p>'
+          : plan.entries.map(function (entry, eIdx) {
+              var val = Number(entry.deduct);
+              var isErr = !Number.isFinite(val) || val < 0 || val > entry.available;
+              return (
+                '<div class="rounded-xl border px-3 py-2 ' + (isErr ? 'border-rose-400 bg-rose-50/60' : 'border-slate-200 bg-white') + '">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<p class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(entry.assetName) + '</p>' +
+                      '<p class="text-[10px] text-slate-500">Avail: ' + formatINR(entry.available) + '</p>' +
+                    '</div>' +
+                    '<input type="number" inputmode="numeric" min="0" max="' + entry.available + '" step="1" value="' + entry.deduct + '" oninput="onLegacySettleInput(' + pIdx + ',' + eIdx + ',this.value)" class="w-24 text-right text-xs font-bold border rounded-lg px-2 py-1 ' + (isErr ? 'border-rose-400 text-rose-700' : 'border-slate-200 text-slate-800') + '" />' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+        return (
+          '<div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">' +
+            '<div class="flex items-center justify-between">' +
+              '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ' + getBucketBadge(plan.bucket) + '">' + escapeHTML(plan.bucket) + '</span>' +
+              '<span class="text-xs font-bold text-slate-700">Target: ' + formatINR(plan.target) + '</span>' +
+            '</div>' +
+            '<div class="space-y-1.5">' + rows + '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function onLegacySettleInput(pIdx, eIdx, raw) {
+      if (!pendingLegacySettle) return;
+      pendingLegacySettle.bucketPlans[pIdx].entries[eIdx].deduct = raw === '' ? 0 : Number(raw);
+      renderLegacySettleBody();
+    }
+
+    function confirmSettleDeduction() {
+      if (!pendingLegacySettle) return;
+      var settledItems = [];
+      for (var i = 0; i < pendingLegacySettle.bucketPlans.length; i++) {
+        var plan = pendingLegacySettle.bucketPlans[i];
+        for (var j = 0; j < plan.entries.length; j++) {
+          var entry = plan.entries[j];
+          var amt = Number(entry.deduct);
+          if (!Number.isFinite(amt) || amt < 0 || amt > entry.available) {
+            showToast('Invalid deduction on ' + entry.assetName);
+            return;
+          }
+          if (amt > 0) {
+            var asset = getAssetById(entry.assetId);
+            if (asset) {
+              asset.amount = Math.max(0, (Number(asset.amount) || 0) - amt);
+              settledItems.push({ assetId: asset.id, assetName: asset.name, bucket: plan.bucket, amount: amt });
+            }
+          }
+        }
+      }
+      var exp = pendingLegacySettle.exp;
+      exp.paid = true;
+      exp.settledItems = settledItems;
+      upsertExpense(exp, pendingLegacySettle.isNewExpense);
+      saveState();
+      renderAll();
+      closeSettleModal();
+      showToast('Legacy expense marked Paid');
+    }
+
+    function markPaidWithoutDeducting() {
+      if (!pendingLegacySettle) return;
+      var exp = pendingLegacySettle.exp;
+      exp.paid = true;
+      exp.settledItems = [];
+      upsertExpense(exp, pendingLegacySettle.isNewExpense);
+      saveState();
+      renderAll();
+      closeSettleModal();
+      showToast('Marked Paid (assets unchanged)');
     }
 
     // ASSET MODAL
     function openAssetModal(id) {
       var delBtn = document.getElementById('deleteAssetBtn');
       if (id) {
-        var asset = appState.assets.find(function (i) { return i.id === id; });
+        var asset = getAssetById(id);
         if (!asset) return;
+        var bucket = normalizeBucket(asset.bucket);
         document.getElementById('assetModalTitle').textContent = 'Edit Asset';
         document.getElementById('assetId').value = asset.id;
         document.getElementById('assetName').value = asset.name;
-        document.getElementById('assetType').value = asset.type || 'FD';
+        document.getElementById('assetBucket').value = bucket;
         document.getElementById('assetAmount').value = asset.amount;
         document.getElementById('assetDueDate').value = asset.dueDate || '';
         document.getElementById('assetNotes').value = asset.notes || '';
+
+        var gm = asset.goldMeta;
+        document.getElementById('goldWeightInput').value = gm ? gm.weight : '';
+        document.getElementById('goldUnitSelect').value = gm ? gm.unit : 'poun';
+        document.getElementById('goldRateInput').value = (gm && gm.ratePerGram) ? gm.ratePerGram : '';
+        toggleGoldHelper(bucket);
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('assetModalTitle').textContent = 'Add Asset';
         document.getElementById('assetId').value = '';
         document.getElementById('assetName').value = '';
-        document.getElementById('assetType').value = 'FD';
+        document.getElementById('assetBucket').value = 'FD';
         document.getElementById('assetAmount').value = '';
         document.getElementById('assetDueDate').value = '';
         document.getElementById('assetNotes').value = '';
+        document.getElementById('goldWeightInput').value = '';
+        document.getElementById('goldUnitSelect').value = 'poun';
+        document.getElementById('goldRateInput').value = '';
+        toggleGoldHelper('FD');
         delBtn.classList.add('hidden');
       }
       document.getElementById('assetModal').classList.remove('hidden');
@@ -914,13 +1379,36 @@
     function saveAsset(e) {
       e.preventDefault();
       var id = document.getElementById('assetId').value;
+      var amt = Number(document.getElementById('assetAmount').value);
+      if (!Number.isFinite(amt) || amt < 0) {
+        showToast('Asset value cannot be negative');
+        return;
+      }
+      var bucket = normalizeBucket(document.getElementById('assetBucket').value);
+      var goldMeta = null;
+      if (isGoldBucket(bucket)) {
+        var grams = getGoldGrams();
+        var qty = Number(document.getElementById('goldWeightInput').value);
+        var unit = document.getElementById('goldUnitSelect').value || 'g';
+        var rate = Number(document.getElementById('goldRateInput').value);
+        if (grams > 0 && Number.isFinite(qty) && qty > 0) {
+          goldMeta = {
+            unit: unit,
+            weight: qty,
+            grams: grams,
+            ratePerGram: (Number.isFinite(rate) && rate > 0) ? rate : 0
+          };
+        }
+      }
+
       var item = {
         id: id || ('a_' + Date.now()),
         name: document.getElementById('assetName').value.trim(),
-        type: document.getElementById('assetType').value,
-        amount: Number(document.getElementById('assetAmount').value) || 0,
+        bucket: bucket,
+        amount: amt,
         dueDate: document.getElementById('assetDueDate').value,
-        notes: document.getElementById('assetNotes').value.trim()
+        notes: document.getElementById('assetNotes').value.trim(),
+        goldMeta: goldMeta
       };
       if (!item.name) return;
 
@@ -947,54 +1435,101 @@
       showToast('Asset deleted');
     }
 
-    // EXPENSE MODAL & MULTI-SOURCE ALLOCATION
+    // EXPENSE MODAL & DIRECT ASSET ALLOCATION
     function getExpTotalInput() {
-      return Number(document.getElementById('expAmount').value) || 0;
+      var val = Number(document.getElementById('expAmount').value);
+      return Number.isFinite(val) && val > 0 ? val : 0;
     }
 
-    function onExpAmountInput() {
-      if (selectedExpBuckets.length === 1) {
-        expAllocations[selectedExpBuckets[0]] = getExpTotalInput();
-        renderExpAllocations();
-      } else {
-        updateAllocationStatus();
+    function isSourceAllocationOn() {
+      var el = document.getElementById('expSourceToggle');
+      return el ? Boolean(el.checked) : false;
+    }
+
+    function toggleSourceAllocation(isEnabled) {
+      var section = document.getElementById('expAllocationSection');
+      if (section) section.classList.toggle('hidden', !isEnabled);
+      if (!isEnabled) {
+        tempAssetAllocations = {};
+        tempAssetRawInputs = {};
+        renderExpAssetsAllocationList();
       }
+      updateAllocationStatus();
     }
 
-    function renderExpBucketsGrid() {
-      var grid = document.getElementById('expBucketsGrid');
-      var hint = document.getElementById('expBucketsHint');
-      if (!grid) return;
-
-      grid.innerHTML = ASSET_BUCKETS.map(function (bucket) {
-        var active = selectedExpBuckets.indexOf(bucket) !== -1;
+    function renderModalBucketChips() {
+      var container = document.getElementById('expBucketFilterChips');
+      if (!container) return;
+      var chips = ['All'].concat(BUCKET_ORDER);
+      container.innerHTML = chips.map(function (b) {
+        var active = modalBucketFilter === b;
         return (
-          '<button type="button" onclick="toggleExpBucket(\'' + escapeHTML(bucket) + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ' +
-          (active ? 'bg-teal-700 text-white border-teal-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300') + '">' +
-            escapeHTML(bucket) +
+          '<button type="button" onclick="setModalBucketFilter(\'' + escapeHTML(b) + '\')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ' +
+          (active ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300') + '">' +
+            escapeHTML(b) +
           '</button>'
         );
       }).join('');
-
-      if (hint) hint.textContent = selectedExpBuckets.length + ' selected';
     }
 
-    function renderExpAllocations() {
-      var list = document.getElementById('expAllocationsList');
-      var splitBtn = document.getElementById('splitEvenlyBtn');
-      if (!list) return;
+    function setModalBucketFilter(bucket) {
+      modalBucketFilter = bucket;
+      renderModalBucketChips();
+      renderExpAssetsAllocationList();
+    }
 
-      if (splitBtn) splitBtn.classList.toggle('hidden', selectedExpBuckets.length < 2);
+    function renderExpAssetsAllocationList() {
+      var container = document.getElementById('expAssetsAllocationList');
+      if (!container) return;
 
-      list.innerHTML = selectedExpBuckets.map(function (bucket) {
-        var val = expAllocations[bucket] !== undefined ? expAllocations[bucket] : 0;
+      var expId = document.getElementById('expId').value;
+      var filtered = appState.assets.filter(function (a) {
+        return modalBucketFilter === 'All' || normalizeBucket(a.bucket) === modalBucketFilter;
+      }).sort(function (a, b) {
+        if (!a.dueDate && !b.dueDate) return a.name.localeCompare(b.name);
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No assets in this bucket.</p>';
+        updateAllocationStatus();
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (asset) {
+        var avail = getAssetAvailableBalance(asset.id, expId);
+        var hasRaw = Object.prototype.hasOwnProperty.call(tempAssetRawInputs, asset.id);
+        var rawVal = hasRaw ? tempAssetRawInputs[asset.id] : (tempAssetAllocations[asset.id] || '');
+        var numVal = Number(rawVal);
+        var isChecked = (Number(tempAssetAllocations[asset.id]) || 0) > 0 || hasRaw;
+
+        var isNeg = hasRaw && rawVal !== '' && (!Number.isFinite(numVal) || numVal < 0);
+        var isOver = rawVal !== '' && Number.isFinite(numVal) && numVal > avail;
+        var isErr = isNeg || isOver;
+        var errMsg = isNeg ? 'Cannot be negative' : 'Exceeds available ' + formatINR(avail);
+
         return (
-          '<div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-2.5 py-1.5">' +
-            '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ' + getTypeBadge(bucket) + ' shrink-0">' + escapeHTML(bucket) + '</span>' +
-            '<div class="flex items-center gap-1 flex-1 max-w-[140px]">' +
-              '<span class="text-xs font-semibold text-slate-400">₹</span>' +
-              '<input type="number" min="0" step="1" value="' + val + '" oninput="updateBucketAllocation(\'' + escapeHTML(bucket) + '\', this.value)" class="w-full text-right text-sm font-semibold text-slate-800 bg-transparent focus:outline-none" placeholder="0" />' +
+          '<div id="assetAllocRow_' + escapeHTML(asset.id) + '" class="rounded-xl border p-2.5 transition ' + (isErr ? 'border-rose-400 bg-rose-50/70' : (isChecked ? 'border-teal-300 bg-white' : 'border-slate-200 bg-white/80')) + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<label class="flex items-start gap-2 min-w-0 flex-1 cursor-pointer">' +
+                '<input id="assetAllocCheck_' + escapeHTML(asset.id) + '" type="checkbox" ' + (isChecked ? 'checked' : '') + ' onchange="toggleAssetAllocation(\'' + escapeHTML(asset.id) + '\', this.checked)" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600 shrink-0" />' +
+                '<div class="min-w-0">' +
+                  '<p class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(asset.name) + '</p>' +
+                  '<div class="flex flex-wrap items-center gap-1.5 mt-0.5">' +
+                    '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded border ' + getBucketBadge(asset.bucket) + '">' + escapeHTML(asset.bucket) + '</span>' +
+                    '<span class="text-[10px] font-medium ' + (avail === 0 ? 'text-rose-600' : 'text-slate-500') + '">Avail: ' + formatINR(avail) + '</span>' +
+                    (asset.dueDate ? '<span class="text-[10px] text-slate-400">· ' + formatDate(asset.dueDate) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</label>' +
+              '<div id="assetAllocBox_' + escapeHTML(asset.id) + '" class="flex items-center gap-1 w-24 shrink-0 border rounded-lg px-2 py-1 ' + (isErr ? 'border-rose-400 bg-white' : 'border-slate-200 bg-slate-50') + '">' +
+                '<span id="assetAllocCurr_' + escapeHTML(asset.id) + '" class="text-[11px] font-semibold ' + (isErr ? 'text-rose-500' : 'text-slate-400') + '">₹</span>' +
+                '<input id="assetAllocInput_' + escapeHTML(asset.id) + '" type="number" inputmode="numeric" min="0" max="' + avail + '" step="1" placeholder="0" value="' + escapeHTML(String(rawVal)) + '" oninput="onAssetAllocInput(\'' + escapeHTML(asset.id) + '\', this.value)" class="w-full text-right text-xs font-bold ' + (isErr ? 'text-rose-700' : 'text-slate-800') + ' bg-transparent focus:outline-none" />' +
+              '</div>' +
             '</div>' +
+            '<p id="assetAllocErr_' + escapeHTML(asset.id) + '" class="text-[10px] font-semibold text-rose-600 mt-1 ' + (isErr ? '' : 'hidden') + '">' + errMsg + '</p>' +
           '</div>'
         );
       }).join('');
@@ -1002,106 +1537,197 @@
       updateAllocationStatus();
     }
 
-    function updateBucketAllocation(bucket, rawValue) {
-      var num = Number(rawValue);
-      expAllocations[bucket] = Number.isFinite(num) && num >= 0 ? num : 0;
+    function toggleAssetAllocation(assetId, checked) {
+      var expId = document.getElementById('expId').value;
+      var avail = getAssetAvailableBalance(assetId, expId);
+      if (checked) {
+        var total = getExpTotalInput();
+        var currentSum = Object.keys(tempAssetAllocations).reduce(function (s, k) {
+          return s + (Number(tempAssetAllocations[k]) || 0);
+        }, 0);
+        var remaining = Math.max(0, total - currentSum);
+        tempAssetAllocations[assetId] = Math.min(remaining, avail);
+        delete tempAssetRawInputs[assetId];
+      } else {
+        delete tempAssetAllocations[assetId];
+        delete tempAssetRawInputs[assetId];
+      }
+      renderExpAssetsAllocationList();
+    }
+
+    // In-place DOM update so mobile keyboard NEVER dismisses while typing
+    function onAssetAllocInput(assetId, rawVal) {
+      var expId = document.getElementById('expId').value;
+      var avail = getAssetAvailableBalance(assetId, expId);
+      var hasInput = rawVal !== '';
+      var num = Number(rawVal);
+
+      if (!hasInput) {
+        delete tempAssetRawInputs[assetId];
+        delete tempAssetAllocations[assetId];
+      } else if (!Number.isFinite(num) || num < 0) {
+        tempAssetRawInputs[assetId] = rawVal;
+        tempAssetAllocations[assetId] = num;
+      } else {
+        delete tempAssetRawInputs[assetId];
+        if (num === 0) delete tempAssetAllocations[assetId];
+        else tempAssetAllocations[assetId] = num;
+      }
+
+      var isNeg = hasInput && (!Number.isFinite(num) || num < 0);
+      var isOver = hasInput && Number.isFinite(num) && num > avail;
+      var isErr = isNeg || isOver;
+      var isChecked = hasInput && ((Number(tempAssetAllocations[assetId]) || 0) > 0 || isErr);
+
+      var row = document.getElementById('assetAllocRow_' + assetId);
+      var check = document.getElementById('assetAllocCheck_' + assetId);
+      var box = document.getElementById('assetAllocBox_' + assetId);
+      var curr = document.getElementById('assetAllocCurr_' + assetId);
+      var input = document.getElementById('assetAllocInput_' + assetId);
+      var err = document.getElementById('assetAllocErr_' + assetId);
+
+      if (row) row.className = 'rounded-xl border p-2.5 transition ' + (isErr ? 'border-rose-400 bg-rose-50/70' : (isChecked ? 'border-teal-300 bg-white' : 'border-slate-200 bg-white/80'));
+      if (check) check.checked = isChecked;
+      if (box) box.className = 'flex items-center gap-1 w-24 shrink-0 border rounded-lg px-2 py-1 ' + (isErr ? 'border-rose-400 bg-white' : 'border-slate-200 bg-slate-50');
+      if (curr) curr.className = 'text-[11px] font-semibold ' + (isErr ? 'text-rose-500' : 'text-slate-400');
+      if (input) input.className = 'w-full text-right text-xs font-bold ' + (isErr ? 'text-rose-700' : 'text-slate-800') + ' bg-transparent focus:outline-none';
+      if (err) {
+        err.textContent = isNeg ? 'Cannot be negative' : 'Exceeds available ' + formatINR(avail);
+        err.classList.toggle('hidden', !isErr);
+      }
+
       updateAllocationStatus();
+    }
+
+    function onExpAmountInput() {
+      updateAllocationStatus();
+    }
+
+    function autoFillEarliestDue() {
+      var total = getExpTotalInput();
+      if (total <= 0) {
+        showToast('Enter a Total Amount first');
+        return;
+      }
+      var expId = document.getElementById('expId').value;
+      var sorted = appState.assets.filter(function (a) {
+        return (modalBucketFilter === 'All' || normalizeBucket(a.bucket) === modalBucketFilter) &&
+          getAssetAvailableBalance(a.id, expId) > 0;
+      }).sort(function (a, b) {
+        if (!a.dueDate && !b.dueDate) return a.name.localeCompare(b.name);
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      var rem = total;
+      tempAssetAllocations = {};
+      tempAssetRawInputs = {};
+      for (var i = 0; i < sorted.length && rem > 0; i++) {
+        var avail = getAssetAvailableBalance(sorted[i].id, expId);
+        var take = Math.min(avail, rem);
+        if (take > 0) {
+          tempAssetAllocations[sorted[i].id] = take;
+          rem -= take;
+        }
+      }
+      renderExpAssetsAllocationList();
+      if (rem > 0) showToast('Available balance short by ' + formatINR(rem));
     }
 
     function updateAllocationStatus() {
       var statusEl = document.getElementById('expAllocationStatus');
-      if (!statusEl) return;
+      var saveBtn = document.getElementById('saveExpBtn');
+      if (!statusEl || !saveBtn) return;
 
-      var total = getExpTotalInput();
-      var allocated = selectedExpBuckets.reduce(function (s, b) { return s + (Number(expAllocations[b]) || 0); }, 0);
-      var diff = total - allocated;
-
-      var badgeHtml = '';
-      if (diff === 0) {
-        badgeHtml = '<span class="font-semibold text-emerald-700">Fully allocated</span>';
-      } else if (diff > 0) {
-        badgeHtml = '<span class="font-semibold text-amber-700">Remaining: ' + formatINR(diff) + '</span>';
-      } else {
-        badgeHtml = '<span class="font-semibold text-rose-600">Over by ' + formatINR(Math.abs(diff)) + '</span>';
+      if (!isSourceAllocationOn()) {
+        statusEl.innerHTML = '<span class="text-slate-500">Plan only</span><span class="font-semibold text-slate-700">Ready</span>';
+        saveBtn.disabled = false;
+        saveBtn.className = 'flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition';
+        return;
       }
 
-      statusEl.innerHTML =
-        '<span class="font-medium text-slate-600">Allocated: <strong class="text-slate-900">' + formatINR(allocated) + '</strong> / ' + formatINR(total) + '</span>' +
-        badgeHtml;
-    }
-
-    function splitAllocationsEvenly() {
       var total = getExpTotalInput();
-      var count = selectedExpBuckets.length;
-      if (count === 0) return;
-      var base = Math.floor(total / count);
-      var rem = total - base * count;
-      selectedExpBuckets.forEach(function (b, i) {
-        expAllocations[b] = base + (i === 0 ? rem : 0);
+      var expId = document.getElementById('expId').value;
+      var keys = Object.keys(tempAssetAllocations);
+      var allocated = 0;
+      var hasError = false;
+
+      keys.forEach(function (assetId) {
+        var val = Number(tempAssetAllocations[assetId]);
+        var avail = getAssetAvailableBalance(assetId, expId);
+        if (!Number.isFinite(val) || val < 0 || val > avail) hasError = true;
+        else allocated += val;
       });
-      renderExpAllocations();
-    }
 
-    function toggleExpBucket(bucket) {
-      if (selectedExpBuckets.indexOf(bucket) !== -1) {
-        if (selectedExpBuckets.length > 1) {
-          selectedExpBuckets = selectedExpBuckets.filter(function (b) { return b !== bucket; });
-          delete expAllocations[bucket];
-          if (selectedExpBuckets.length === 1) {
-            expAllocations[selectedExpBuckets[0]] = getExpTotalInput();
-          }
-        } else {
-          showToast('Keep at least one source bucket');
-          return;
-        }
+      var diff = total - allocated;
+      var isValid = !hasError && total > 0 && allocated > 0 && Math.abs(diff) < 0.01;
+
+      if (hasError) {
+        statusEl.innerHTML = '<span class="font-semibold text-rose-600">Fix invalid asset amounts</span><span class="font-bold text-rose-700">' + formatINR(allocated) + ' / ' + formatINR(total) + '</span>';
+      } else if (total === 0) {
+        statusEl.innerHTML = '<span class="text-slate-500">Enter total amount</span><span class="font-semibold text-slate-700">' + formatINR(allocated) + '</span>';
+      } else if (diff > 0) {
+        statusEl.innerHTML = '<span class="font-semibold text-rose-600">Unallocated: ' + formatINR(diff) + '</span><span class="font-bold text-slate-700">' + formatINR(allocated) + ' / ' + formatINR(total) + '</span>';
+      } else if (diff < 0) {
+        statusEl.innerHTML = '<span class="font-semibold text-rose-600">Over by ' + formatINR(Math.abs(diff)) + '</span><span class="font-bold text-rose-700">' + formatINR(allocated) + ' / ' + formatINR(total) + '</span>';
       } else {
-        var currentSum = selectedExpBuckets.reduce(function (s, b) { return s + (Number(expAllocations[b]) || 0); }, 0);
-        var remaining = Math.max(0, getExpTotalInput() - currentSum);
-        selectedExpBuckets.push(bucket);
-        expAllocations[bucket] = remaining;
+        statusEl.innerHTML = '<span class="font-semibold text-emerald-700">Fully allocated</span><span class="font-bold text-emerald-700">' + formatINR(allocated) + ' / ' + formatINR(total) + '</span>';
       }
-      renderExpBucketsGrid();
-      renderExpAllocations();
+
+      saveBtn.disabled = !isValid;
+      saveBtn.className = isValid
+        ? 'flex-1 bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 rounded-xl transition'
+        : 'flex-1 bg-slate-300 text-slate-500 font-semibold py-2.5 rounded-xl cursor-not-allowed transition';
     }
 
     function updatePaidToggleLabel() {
       var checked = document.getElementById('expPaidToggle').checked;
-      var lbl = document.getElementById('expPaidLabel');
-      lbl.textContent = checked ? 'Paid' : 'Planned';
-      lbl.className = checked ? 'ms-2 text-xs font-bold text-emerald-700' : 'ms-2 text-xs font-semibold text-slate-600';
+      var label = document.getElementById('expPaidLabel');
+      label.textContent = checked ? 'Paid' : 'Planned';
+      label.className = checked ? 'ms-2 text-xs font-semibold text-emerald-700' : 'ms-2 text-xs font-semibold text-slate-600';
     }
 
     function openExpenseModal(id) {
       var delBtn = document.getElementById('deleteExpBtn');
+      var sourceToggle = document.getElementById('expSourceToggle');
+      modalBucketFilter = 'All';
+      tempAssetRawInputs = {};
+
       if (id) {
         var exp = appState.expenses.find(function (e) { return e.id === id; });
         if (!exp) return;
         document.getElementById('expModalTitle').textContent = 'Edit Planned Expense';
         document.getElementById('expId').value = exp.id;
         document.getElementById('expName').value = exp.name;
-        document.getElementById('expCategory').value = exp.category || 'Other';
-        expAllocations = Object.assign({}, getExpenseAllocations(exp));
-        selectedExpBuckets = Object.keys(expAllocations);
+        document.getElementById('expCategory').value = normalizeCategory(exp.category);
         document.getElementById('expAmount').value = exp.amount;
         document.getElementById('expDueDate').value = exp.dueDate || '';
         document.getElementById('expNotes').value = exp.notes || '';
         document.getElementById('expPaidToggle').checked = Boolean(exp.paid);
+
+        var allocs = getExpenseAssetAllocations(exp);
+        var hasDirect = !exp.planOnly && Object.keys(allocs).length > 0;
+        sourceToggle.checked = hasDirect;
+        tempAssetAllocations = hasDirect ? Object.assign({}, allocs) : {};
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('expModalTitle').textContent = 'Add Planned Expense';
         document.getElementById('expId').value = '';
         document.getElementById('expName').value = '';
-        document.getElementById('expCategory').value = 'House Construction';
-        selectedExpBuckets = ['Cash'];
-        expAllocations = { Cash: 0 };
+        document.getElementById('expCategory').value = 'Home Construction';
         document.getElementById('expAmount').value = '';
         document.getElementById('expDueDate').value = '';
         document.getElementById('expNotes').value = '';
         document.getElementById('expPaidToggle').checked = false;
+        sourceToggle.checked = true;
+        tempAssetAllocations = {};
         delBtn.classList.add('hidden');
       }
-      renderExpBucketsGrid();
-      renderExpAllocations();
+
+      renderModalBucketChips();
+      renderExpAssetsAllocationList();
+      toggleSourceAllocation(sourceToggle.checked);
       updatePaidToggleLabel();
       document.getElementById('expenseModal').classList.remove('hidden');
     }
@@ -1113,50 +1739,83 @@
     function saveExpense(e) {
       e.preventDefault();
       var id = document.getElementById('expId').value;
-      var totalAmount = Number(document.getElementById('expAmount').value) || 0;
-      var buckets = selectedExpBuckets.length > 0 ? selectedExpBuckets.slice() : ['Cash'];
+      var name = document.getElementById('expName').value.trim();
+      var amount = Number(document.getElementById('expAmount').value);
+      var isPaid = document.getElementById('expPaidToggle').checked;
+      var sourceOn = isSourceAllocationOn();
 
-      var allocations = {};
-      buckets.forEach(function (b) {
-        var val = Number(expAllocations[b]);
-        allocations[b] = Number.isFinite(val) && val >= 0 ? val : 0;
-      });
-      if (buckets.length === 1 && allocations[buckets[0]] === 0 && totalAmount > 0) {
-        allocations[buckets[0]] = totalAmount;
+      if (!name) return;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('Enter a valid amount greater than ₹0');
+        return;
       }
 
-      var allocatedSum = Object.keys(allocations).reduce(function (s, k) { return s + allocations[k]; }, 0);
+      var finalAllocations = {};
+      if (sourceOn) {
+        var keys = Object.keys(tempAssetAllocations);
+        var allocated = 0;
+        for (var i = 0; i < keys.length; i++) {
+          var assetId = keys[i];
+          var val = Number(tempAssetAllocations[assetId]);
+          var avail = getAssetAvailableBalance(assetId, id);
+          if (!Number.isFinite(val) || val < 0) {
+            showToast('Allocation cannot be negative');
+            return;
+          }
+          if (val > avail) {
+            showToast('Exceeds available balance (' + formatINR(avail) + ')');
+            return;
+          }
+          if (val > 0) {
+            finalAllocations[assetId] = val;
+            allocated += val;
+          }
+        }
+        if (Math.abs(allocated - amount) > 0.01) {
+          showToast('Allocated amount must match total (' + formatINR(amount) + ')');
+          return;
+        }
+      }
 
-      var item = {
+      var existing = id ? appState.expenses.find(function (x) { return x.id === id; }) : null;
+      var exp = {
         id: id || ('e_' + Date.now()),
-        name: document.getElementById('expName').value.trim(),
-        category: document.getElementById('expCategory').value,
-        allocations: allocations,
-        buckets: buckets,
-        bucket: buckets[0],
-        amount: totalAmount,
+        name: name,
+        category: normalizeCategory(document.getElementById('expCategory').value),
+        planOnly: !sourceOn,
+        assetAllocations: sourceOn ? finalAllocations : {},
+        legacyAllocations: {},
+        amount: amount,
         dueDate: document.getElementById('expDueDate').value,
         notes: document.getElementById('expNotes').value.trim(),
-        paid: document.getElementById('expPaidToggle').checked
+        paid: existing ? existing.paid : false,
+        settledItems: existing && Array.isArray(existing.settledItems) ? existing.settledItems : []
       };
-      if (!item.name) return;
 
-      if (id) {
-        var idx = appState.expenses.findIndex(function (x) { return x.id === id; });
-        if (idx !== -1) appState.expenses[idx] = item;
-        showToast(allocatedSum !== totalAmount ? 'Updated (allocation differs from total)' : 'Expense updated');
-      } else {
-        appState.expenses.push(item);
-        showToast(allocatedSum !== totalAmount ? 'Added (allocation differs from total)' : 'Expense added');
+      if (existing && existing.paid && !isPaid) {
+        restoreSettledItems(exp);
+        exp.paid = false;
+      } else if ((!existing || !existing.paid) && isPaid) {
+        if (sourceOn && Object.keys(finalAllocations).length > 0) {
+          settleDirectAssetAllocations(exp);
+        } else {
+          exp.paid = true;
+          exp.settledItems = [];
+        }
       }
+
+      upsertExpense(exp, !existing);
       saveState();
       renderAll();
       closeExpenseModal();
+      showToast(existing ? 'Expense updated' : 'Expense added');
     }
 
     function deleteExpense() {
       var id = document.getElementById('expId').value;
       if (!id) return;
+      var existing = appState.expenses.find(function (e) { return e.id === id; });
+      if (existing && existing.paid) restoreSettledItems(existing);
       appState.expenses = appState.expenses.filter(function (e) { return e.id !== id; });
       saveState();
       renderAll();
@@ -1164,12 +1823,10 @@
       showToast('Expense deleted');
     }
 
-    // SETTINGS / BACKUP / RESET
+    // SETTINGS / BACKUP / STORAGE INSPECTOR
     function openSettingsModal() {
       resetArmed = false;
-      var btn = document.getElementById('resetBtn');
-      btn.textContent = 'Reset All to Zero';
-      btn.className = 'w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition';
+      document.getElementById('resetBtn').textContent = 'Reset All to Zero';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -1178,7 +1835,8 @@
     }
 
     function exportData() {
-      var blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      var payload = JSON.stringify(appState, null, 2);
+      var blob = new Blob([payload], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -1187,28 +1845,25 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Backup exported');
+      showToast('JSON backup exported');
     }
 
     function importData(event) {
-      var file = event.target.files[0];
+      var file = event.target.files && event.target.files[0];
       if (!file) return;
       var reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = function (ev) {
         try {
-          var parsed = JSON.parse(e.target.result);
+          var parsed = JSON.parse(ev.target.result);
           var normalized = normalizeState(parsed);
-          if (normalized) {
-            appState = normalized;
-            saveState();
-            renderAll();
-            closeSettingsModal();
-            showToast('Backup imported');
-          } else {
-            showToast('Invalid file format');
-          }
+          if (!normalized) throw new Error('Invalid format');
+          appState = normalized;
+          saveState();
+          renderAll();
+          closeSettingsModal();
+          showToast('Backup imported successfully');
         } catch (err) {
-          showToast('Could not read file');
+          showToast('Invalid JSON backup file');
         }
       };
       reader.readAsText(file);
@@ -1219,137 +1874,86 @@
       var btn = document.getElementById('resetBtn');
       if (!resetArmed) {
         resetArmed = true;
-        btn.textContent = 'Tap again to confirm reset';
-        btn.className = 'w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold transition';
+        btn.textContent = 'Tap again to confirm Reset All to Zero';
         return;
       }
       appState = { assets: [], expenses: [] };
       saveState();
       renderAll();
       closeSettingsModal();
-      showToast('Data reset');
+      showToast('All data cleared');
     }
 
-    // STORAGE INSPECTOR & RECOVERY
     function openStorageInspector() {
-      closeSettingsModal();
-      var modal = document.getElementById('inspectorModal');
       var list = document.getElementById('inspectorList');
-      if (!modal || !list) return;
-
-      list.innerHTML = '';
-
       var keys = [];
-      try {
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i);
-          if (k !== null) keys.push(k);
-        }
-      } catch (e) {
-        list.innerHTML = '<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">Could not read localStorage: ' + escapeHTML(String(e)) + '</div>';
-        modal.classList.remove('hidden');
-        return;
+      for (var i = 0; i < localStorage.length; i++) {
+        keys.push(localStorage.key(i));
       }
 
       if (keys.length === 0) {
-        list.innerHTML =
-          '<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm space-y-2">' +
-            '<p class="font-semibold">No localStorage keys found for this URL.</p>' +
-            '<p class="text-xs text-amber-800 break-all">Current URL: ' + escapeHTML(window.location.origin + window.location.pathname) + '</p>' +
-          '</div>';
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No localStorage keys found for this URL.</p>';
       } else {
-        keys.sort().forEach(function (key) {
-          var raw = '';
-          try { raw = localStorage.getItem(key) || ''; } catch (e) {}
-          var preview = raw.length > 160 ? raw.slice(0, 160) + '…' : raw;
-
-          var card = document.createElement('div');
-          card.className = 'p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-2';
-          card.innerHTML =
-            '<div class="min-w-0">' +
-              '<div class="text-sm font-bold text-slate-900 break-all">' + escapeHTML(key) + '</div>' +
-              '<div class="text-xs text-slate-500">' + raw.length + ' chars' + (key === STORAGE_KEY ? ' · Primary key' : '') + '</div>' +
-            '</div>' +
-            '<pre class="text-[11px] bg-slate-100 text-slate-700 p-2 rounded-lg overflow-x-auto whitespace-pre-wrap break-all max-h-24">' + escapeHTML(preview || '(empty)') + '</pre>';
-
-          if (raw.length > 0) {
-            var actions = document.createElement('div');
-            actions.className = 'flex flex-wrap gap-2 pt-1';
-
-            var restoreBtn = document.createElement('button');
-            restoreBtn.type = 'button';
-            restoreBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition';
-            restoreBtn.textContent = 'Restore this key';
-            restoreBtn.onclick = function () { restoreFromSpecificKey(key); };
-
-            var copyBtn = document.createElement('button');
-            copyBtn.type = 'button';
-            copyBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition';
-            copyBtn.textContent = 'Copy Raw JSON';
-            copyBtn.onclick = function () { copyRawKeyData(key); };
-
-            actions.appendChild(restoreBtn);
-            actions.appendChild(copyBtn);
-            card.appendChild(actions);
-          }
-
-          list.appendChild(card);
-        });
+        list.innerHTML = keys.sort().map(function (key) {
+          var raw = localStorage.getItem(key) || '';
+          var summary = raw.length + ' chars';
+          var canRestore = false;
+          try {
+            var parsed = JSON.parse(raw);
+            var norm = normalizeState(parsed);
+            if (norm) {
+              summary = norm.assets.length + ' assets · ' + norm.expenses.length + ' expenses';
+              canRestore = hasEntries(norm) && key !== STORAGE_KEY;
+            }
+          } catch (e) {}
+          var isCurrent = key === STORAGE_KEY;
+          return (
+            '<div class="bg-white rounded-xl border ' + (isCurrent ? 'border-teal-300' : 'border-slate-200') + ' p-3 space-y-2">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<p class="text-xs font-bold text-slate-800 break-all">' + escapeHTML(key) + '</p>' +
+                  '<p class="text-[11px] text-slate-500 mt-0.5">' + escapeHTML(summary) + (isCurrent ? ' · Active' : '') + '</p>' +
+                '</div>' +
+                (canRestore
+                  ? '<button type="button" onclick="restoreFromStorageKey(\'' + escapeHTML(key) + '\')" class="shrink-0 px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-semibold">Restore</button>'
+                  : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }
-
-      modal.classList.remove('hidden');
+      document.getElementById('inspectorModal').classList.remove('hidden');
     }
 
-    function closeStorageInspector() {
-      var modal = document.getElementById('inspectorModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function restoreFromSpecificKey(key) {
+    function restoreFromStorageKey(key) {
       try {
         var raw = localStorage.getItem(key);
-        if (!raw) {
-          showToast('Key is empty');
+        if (!raw) return;
+        var norm = normalizeState(JSON.parse(raw));
+        if (!hasEntries(norm)) {
+          showToast('Selected key has no valid entries');
           return;
         }
-        var normalized = normalizeState(JSON.parse(raw));
-        if (!normalized || !hasEntries(normalized)) {
-          showToast('No assets or expenses found in key');
-          return;
-        }
-        appState = normalized;
+        appState = norm;
         saveState();
         renderAll();
         closeStorageInspector();
-        showToast('Restored ' + normalized.assets.length + ' assets & ' + normalized.expenses.length + ' expenses');
-      } catch (err) {
-        showToast('Could not parse JSON in key');
+        closeSettingsModal();
+        showToast('Restored from ' + key);
+      } catch (e) {
+        showToast('Restore failed');
       }
     }
 
-    function copyRawKeyData(key) {
-      try {
-        var raw = localStorage.getItem(key) || '';
-        var ta = document.createElement('textarea');
-        ta.value = raw;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(ok ? 'Raw JSON copied' : 'Copy failed');
-      } catch (err) {
-        showToast('Copy failed');
-      }
+    function closeStorageInspector() {
+      document.getElementById('inspectorModal').classList.add('hidden');
     }
 
-    window.addEventListener('DOMContentLoaded', function () {
-      renderAll();
-      if (recoveredOnStartup) {
-        showToast('Recovered data into ' + STORAGE_KEY);
-      }
-    });
+    // Boot
+    renderAll();
+    if (recoveredOnStartup) {
+      showToast('Recovered legacy data into v2_clean');
+    }
   </script>
 </body>
 </html>
